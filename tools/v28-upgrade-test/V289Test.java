@@ -26,7 +26,7 @@ public final class V289Test {
     assertEquals(count==1?842:595,page.getWidth());assertEquals(count==1?595:842,page.getHeight());
     Bitmap img=Bitmap.createBitmap(page.getWidth(),page.getHeight(),Bitmap.Config.ARGB_8888);
     img.eraseColor(Color.WHITE);page.render(img,null,null,PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
-    assertTrue(Color.blue(img.getPixel(6,6))<180);
+    V2815Test.margin(img);
     File dir=new File(ctx.getExternalFilesDir(null),"photo-ui-evidence");dir.mkdirs();
     try(FileOutputStream out=new FileOutputStream(new File(dir,name+".png"))){assertTrue(img.compress(Bitmap.CompressFormat.PNG,100,out));}
     img.recycle();
