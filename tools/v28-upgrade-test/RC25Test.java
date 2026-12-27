@@ -82,7 +82,7 @@ public class RC25Test {
     assertEquals("",Safety25.pending(ctx));assertEquals(25,dao.contributions().size());
     fill(a,"DEMO-03","2026-12","700");
     await(a,"rc:save",v->{v.performClick();v.performClick();v.performClick();});
-    defaults(a);button(a,android.R.id.button2);drain(a);
+    defaults(a);tap(a,"receipt:cancel");drain(a);
     assertEquals(26,dao.contributions().size());assertEquals(audits+1,dao.auditEvents().size());
     assertEquals("",Safety25.pending(ctx));
     Contribution recorded=null;Member member=null;
