@@ -103,6 +103,7 @@ TEST_PKG="$PKG.pilot.test"
 mkdir -p "$EVIDENCE/rc22"
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC22Test" demoPaymentsAndPrivacy rc22-payment.txt
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC22Test" fiveYearReports rc22-stress.txt
+instrument_premium_case "com.vinayak.badminton.nativepreview.RC24Test" captionAndPeriodReview rc24-period.txt
 adb pull "/sdcard/Android/data/$PKG.pilot/files/synthetic-2820/." "$EVIDENCE/rc22/"
 adb shell am force-stop "$PKG.pilot"
 TEST_PKG="$PKG.test"
