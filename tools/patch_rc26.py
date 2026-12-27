@@ -51,20 +51,21 @@ change('  include.setOnCheckedChangeListener((b,v)->{sizes.setVisibility(v?View.
 change('Add assessed dues through ','Add dues and advances. Dues through ')
 change('    boolean showBalance=balance.isChecked();','    boolean detailed=include.isChecked()&&details.isChecked();boolean showBalance=balance.isChecked();')
 change('.compose24(this,database.dao(),member,anchor,payment,historical,copy,size,showBalance,privateNote);','.compose26(this,database.dao(),member,anchor,payment,historical,copy,size,showBalance,privateNote,detailed);')
-change('  String heading=legacy?"Share statement":"Share receipt";','''  Button fast=secondaryButton("Preview 6 months with dates",()->{
+change('  String heading=legacy?"Share statement":"Share receipt";','''  Runnable six26=()->{
    include.setChecked(true);sizes.check(sizes.getChildAt(1).getId());details.setChecked(true);
    requestPreview.run();
-  });
+  };
+  Button fast=secondaryButton("Preview 6 months with dates",six26);
   fast.setTag("receipt:quick6");fast.setSingleLine(false);
   body.addView(fast,3,fill());
   String heading=legacy?"Share statement":"Share receipt";''')
 change('   new AlertDialog.Builder(this).setTitle(heading).setView(scroll).setNegativeButton("Cancel",null)','   AlertDialog options=new AlertDialog.Builder(this).setTitle(heading).setView(scroll).setNegativeButton("Cancel",null)')
 change('    .setPositiveButton("Preview & share",(d,w)->requestPreview.run()).show();','''    .setPositiveButton("Preview & share",(d,w)->requestPreview.run()).show();
-   fast.setOnClickListener(v->{options.dismiss();include.setChecked(true);sizes.check(sizes.getChildAt(1).getId());details.setChecked(true);requestPreview.run();});''')
-change('  sheet.setContentView(frame);sheet.show();','''  fast.setOnClickListener(v->{sheet.dismiss();include.setChecked(true);sizes.check(sizes.getChildAt(1).getId());details.setChecked(true);requestPreview.run();});
+   fast.setOnClickListener(v->{options.dismiss();six26.run();});''')
+change('  sheet.setContentView(frame);sheet.show();','''  fast.setOnClickListener(v->{sheet.dismiss();six26.run();});
   sheet.setContentView(frame);sheet.show();''')
 change('SEARCH MEMBER, PERIOD OR AMOUNT','SEARCH RECEIPTS')
-change('  search.setHint("Player, month, receipt ID, amount, payment method");','''  search.setHint("Member, date, amount or receipt ID");
+change('  search.setHint("Player, month, receipt ID, amount, payment method");','''  search.setHint("Player, month, receipt ID, amount, payment method");
   filterCard.addView(text("Combine words or dates (DD/MM/YYYY). Use =600 for exact net cash or # followed by a receipt ID.",12,GRAY,false));''')
 splice('      String haystack=(displayName+','      matches++;','''      Contribution paid26=item.payment;
       if(!ReceiptSearch26.match(query,displayName+" "+item.member.name,item.period(),item.amount(),
