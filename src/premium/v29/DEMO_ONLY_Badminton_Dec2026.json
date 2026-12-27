@@ -1,0 +1,355 @@
+{
+  "format": "BADMINTON_ROOM_MIGRATION_V1",
+  "schemaVersion": 16,
+  "createdAt": "2026-12-27T14:00:00+05:30",
+  "ledger": {
+    "club": "DEMO CLUB - synthetic only",
+    "receiptPrefix": "TEST",
+    "openingBalance": 0,
+    "openingMonth": "2026-07",
+    "players": [
+      {
+        "id": "DEMO-01",
+        "name": "Demo Player 01",
+        "active": true
+      },
+      {
+        "id": "DEMO-02",
+        "name": "Demo Player 02",
+        "active": true
+      },
+      {
+        "id": "DEMO-03",
+        "name": "Demo Player 03",
+        "active": true
+      },
+      {
+        "id": "DEMO-04",
+        "name": "Demo Player 04",
+        "active": true
+      }
+    ],
+    "payments": [
+      {
+        "id": "pay-demo-2026-07-1",
+        "playerId": "DEMO-01",
+        "date": "2026-07-07",
+        "feeMonth": "2026-07",
+        "amount": 1000,
+        "kind": "cash",
+        "method": "Cash",
+        "note": "Synthetic only",
+        "dateApprox": false,
+        "historical": false
+      },
+      {
+        "id": "pay-demo-2026-07-2",
+        "playerId": "DEMO-02",
+        "date": "2026-07-07",
+        "feeMonth": "2026-07",
+        "amount": 1000,
+        "kind": "cash",
+        "method": "Cash",
+        "note": "Synthetic only",
+        "dateApprox": false,
+        "historical": false
+      },
+      {
+        "id": "pay-demo-2026-07-3",
+        "playerId": "DEMO-03",
+        "date": "2026-07-07",
+        "feeMonth": "2026-07",
+        "amount": 1000,
+        "kind": "cash",
+        "method": "Cash",
+        "note": "Synthetic only",
+        "dateApprox": false,
+        "historical": false
+      },
+      {
+        "id": "pay-demo-2026-07-4",
+        "playerId": "DEMO-04",
+        "date": "2026-07-07",
+        "feeMonth": "2026-07",
+        "amount": 1000,
+        "kind": "cash",
+        "method": "Cash",
+        "note": "Synthetic only",
+        "dateApprox": false,
+        "historical": false
+      },
+      {
+        "id": "pay-demo-2026-08-1",
+        "playerId": "DEMO-01",
+        "date": "2026-08-07",
+        "feeMonth": "2026-08",
+        "amount": 1000,
+        "kind": "cash",
+        "method": "Cash",
+        "note": "Synthetic only",
+        "dateApprox": false,
+        "historical": false
+      },
+      {
+        "id": "pay-demo-2026-08-2",
+        "playerId": "DEMO-02",
+        "date": "2026-08-07",
+        "feeMonth": "2026-08",
+        "amount": 1000,
+        "kind": "cash",
+        "method": "Cash",
+        "note": "Synthetic only",
+        "dateApprox": false,
+        "historical": false
+      },
+      {
+        "id": "pay-demo-2026-08-3",
+        "playerId": "DEMO-03",
+        "date": "2026-08-07",
+        "feeMonth": "2026-08",
+        "amount": 1000,
+        "kind": "cash",
+        "method": "Cash",
+        "note": "Synthetic only",
+        "dateApprox": false,
+        "historical": false
+      },
+      {
+        "id": "pay-demo-2026-08-4",
+        "playerId": "DEMO-04",
+        "date": "2026-08-07",
+        "feeMonth": "2026-08",
+        "amount": 1000,
+        "kind": "cash",
+        "method": "Cash",
+        "note": "Synthetic only",
+        "dateApprox": false,
+        "historical": false
+      },
+      {
+        "id": "pay-demo-2026-09-1",
+        "playerId": "DEMO-01",
+        "date": "2026-09-07",
+        "feeMonth": "2026-09",
+        "amount": 1000,
+        "kind": "cash",
+        "method": "Cash",
+        "note": "Synthetic only",
+        "dateApprox": false,
+        "historical": false
+      },
+      {
+        "id": "pay-demo-2026-09-2",
+        "playerId": "DEMO-02",
+        "date": "2026-09-07",
+        "feeMonth": "2026-09",
+        "amount": 1000,
+        "kind": "cash",
+        "method": "Cash",
+        "note": "Synthetic only",
+        "dateApprox": false,
+        "historical": false
+      },
+      {
+        "id": "pay-demo-2026-09-3",
+        "playerId": "DEMO-03",
+        "date": "2026-09-07",
+        "feeMonth": "2026-09",
+        "amount": 1000,
+        "kind": "cash",
+        "method": "Cash",
+        "note": "Synthetic only",
+        "dateApprox": false,
+        "historical": false
+      },
+      {
+        "id": "pay-demo-2026-09-4",
+        "playerId": "DEMO-04",
+        "date": "2026-09-07",
+        "feeMonth": "2026-09",
+        "amount": 1000,
+        "kind": "cash",
+        "method": "Cash",
+        "note": "Synthetic only",
+        "dateApprox": false,
+        "historical": false
+      },
+      {
+        "id": "pay-demo-2026-10-1",
+        "playerId": "DEMO-01",
+        "date": "2026-10-07",
+        "feeMonth": "2026-10",
+        "amount": 1000,
+        "kind": "cash",
+        "method": "Cash",
+        "note": "Synthetic only",
+        "dateApprox": false,
+        "historical": false
+      },
+      {
+        "id": "pay-demo-2026-10-2",
+        "playerId": "DEMO-02",
+        "date": "2026-10-07",
+        "feeMonth": "2026-10",
+        "amount": 1000,
+        "kind": "cash",
+        "method": "Cash",
+        "note": "Synthetic only",
+        "dateApprox": false,
+        "historical": false
+      },
+      {
+        "id": "pay-demo-2026-10-3",
+        "playerId": "DEMO-03",
+        "date": "2026-10-07",
+        "feeMonth": "2026-10",
+        "amount": 1000,
+        "kind": "cash",
+        "method": "Cash",
+        "note": "Synthetic only",
+        "dateApprox": false,
+        "historical": false
+      },
+      {
+        "id": "pay-demo-2026-10-4",
+        "playerId": "DEMO-04",
+        "date": "2026-10-07",
+        "feeMonth": "2026-10",
+        "amount": 1000,
+        "kind": "cash",
+        "method": "Cash",
+        "note": "Synthetic only",
+        "dateApprox": false,
+        "historical": false
+      },
+      {
+        "id": "pay-demo-2026-11-1",
+        "playerId": "DEMO-01",
+        "date": "2026-11-07",
+        "feeMonth": "2026-11",
+        "amount": 1000,
+        "kind": "cash",
+        "method": "Cash",
+        "note": "Synthetic only",
+        "dateApprox": false,
+        "historical": false
+      },
+      {
+        "id": "pay-demo-2026-11-2",
+        "playerId": "DEMO-02",
+        "date": "2026-11-07",
+        "feeMonth": "2026-11",
+        "amount": 1000,
+        "kind": "cash",
+        "method": "Cash",
+        "note": "Synthetic only",
+        "dateApprox": false,
+        "historical": false
+      },
+      {
+        "id": "pay-demo-2026-11-3",
+        "playerId": "DEMO-03",
+        "date": "2026-11-07",
+        "feeMonth": "2026-11",
+        "amount": 1000,
+        "kind": "cash",
+        "method": "Cash",
+        "note": "Synthetic only",
+        "dateApprox": false,
+        "historical": false
+      },
+      {
+        "id": "pay-demo-2026-11-4",
+        "playerId": "DEMO-04",
+        "date": "2026-11-07",
+        "feeMonth": "2026-11",
+        "amount": 1000,
+        "kind": "cash",
+        "method": "Cash",
+        "note": "Synthetic only",
+        "dateApprox": false,
+        "historical": false
+      },
+      {
+        "id": "pay-demo-2026-12-1",
+        "playerId": "DEMO-01",
+        "date": "2026-12-07",
+        "feeMonth": "2026-12",
+        "amount": 1000,
+        "kind": "cash",
+        "method": "Cash",
+        "note": "Synthetic only",
+        "dateApprox": false,
+        "historical": false
+      },
+      {
+        "id": "pay-demo-2026-12-2",
+        "playerId": "DEMO-02",
+        "date": "2026-12-07",
+        "feeMonth": "2026-12",
+        "amount": 400,
+        "kind": "cash",
+        "method": "Cash",
+        "note": "Synthetic only",
+        "dateApprox": false,
+        "historical": false
+      },
+      {
+        "id": "pay-demo-2026-12-4",
+        "playerId": "DEMO-04",
+        "date": "2026-12-07",
+        "feeMonth": "2026-12",
+        "amount": 1000,
+        "kind": "cash",
+        "method": "Cash",
+        "note": "Synthetic only",
+        "dateApprox": false,
+        "historical": false
+      }
+    ],
+    "expenses": [],
+    "legacy": [],
+    "stockUsage": [],
+    "monthControlTotals": {},
+    "history": [],
+    "migrationHistory": [],
+    "nativeAuditHistory": [],
+    "inventoryStock": {
+      "vinayakFeePoliciesV26": [
+        {
+          "id": "demo-rate",
+          "at": "2026-12-27T14:00:00+05:30",
+          "scope": "ALL",
+          "month": "2026-07",
+          "rate": 1000,
+          "reason": "Synthetic monthly fee"
+        }
+      ],
+      "vinayakMemberProfilesV26": [
+        {
+          "id": "demo-contact",
+          "at": "2026-12-27T14:00:00+05:30",
+          "member": "DEMO-02",
+          "name": "Demo Player 02",
+          "contact": "00000 00202",
+          "active": true,
+          "joined": "",
+          "statusFrom": "2026-07",
+          "notes": "Fictitious contact - do not call"
+        }
+      ]
+    }
+  },
+  "hash": {
+    "algorithm": "SHA-256",
+    "value": "8cff8a48c120164cfd20bb13794ffebe5b5ff12acfa0126d7da9ed98a6741619"
+  },
+  "summary": {
+    "players": 4,
+    "payments": 23,
+    "expenses": 0,
+    "stockUsage": 0,
+    "closingMonth": "2026-12",
+    "closingBalance": 22400
+  }
+}

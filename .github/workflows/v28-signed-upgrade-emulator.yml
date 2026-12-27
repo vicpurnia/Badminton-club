@@ -1,12 +1,15 @@
 # Owner-authorized, GitHub Actions-secret-signed test build only.
 # No key bytes or passwords are committed; no production upload, merge or installation.
 # Requires an independently verified external ledger backup and on-device acceptance.
-name: Badminton v28.20 pilot and v29.0 RC Signed Upgrade & Premium Workflow Audit (SYNTHETIC)
+name: Badminton v29.0 pilot and v29.0 RC Signed Upgrade & Premium Workflow Audit (SYNTHETIC)
 
 on:
   push:
-    branches: [dev/v28-20-pilot-20261227]
+    branches: [dev/v29-rc22-23-offline-20261227]
     paths:
+      - 'src/premium/v29/**'
+      - 'tools/patch_rc22.py'
+      - 'tools/patch_rc23.py'
       - 'src/premium/v28_20/**'
       - 'tools/patch_v2820.py'
       - 'tools/pilot2820.sh'
@@ -516,6 +519,7 @@ jobs:
       - name: Assemble v28.20 and check future months, stock and search rules
         run: |
           python3 tools/patch_v2820.py
+          python3 tools/patch_rc22.py
           mkdir -p "$RUNNER_TEMP/period2820"
           javac -encoding UTF-8 -d "$RUNNER_TEMP/period2820" src/premium/v28_15/Period289.java src/premium/v28_20/Rules2820.java src/premium/v28_20/tests/RulesTest.java
           java -ea -cp "$RUNNER_TEMP/period2820" com.vinayak.badminton.nativepreview.RulesTest
@@ -570,7 +574,7 @@ jobs:
             }
           }
           GRADLE
-      - name: Sign isolated v28.20 pilot and verify package, provider and certificate
+      - name: Sign isolated v29.0 pilot and verify package, provider and certificate
         env:
           BADMINTON_KEYSTORE_PASSWORD: ${{ secrets.BADMINTON_KEYSTORE_PASSWORD }}
           BADMINTON_KEY_ALIAS: ${{ secrets.BADMINTON_KEY_ALIAS }}
@@ -580,7 +584,7 @@ jobs:
       - name: Preserve isolated signed pilot
         uses: actions/upload-artifact@v4
         with:
-          name: Badminton-Pilot-v28.20-attempt-${{ github.run_attempt }}
+          name: Badminton-Pilot-v29.0-attempt-${{ github.run_attempt }}
           path: ${{ runner.temp }}/Badminton-Pilot.apk
           retention-days: 7
           if-no-files-found: error
@@ -663,12 +667,21 @@ jobs:
             androidTestImplementation 'androidx.test:core:1.6.1'
           }
           GRADLE
+          mkdir -p app/src/androidTest/assets
+          cp src/premium/v29/DEMO_ONLY_Badminton_Dec2026.json app/src/androidTest/assets/demo.json
+          cp tools/v28-upgrade-test/RC22Test.java app/src/androidTest/java/com/vinayak/badminton/nativepreview/
+          cp app/build.gradle "$RUNNER_TEMP/test-original.gradle"
+          echo 'android { defaultConfig { applicationIdSuffix ".pilot" } }' >> app/build.gradle
+          gradle --no-daemon :app:assembleDebugAndroidTest
+          cp app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk "$RUNNER_TEMP/pilot-tests.apk"
+          cp "$RUNNER_TEMP/test-original.gradle" app/build.gradle
           gradle --no-daemon :app:assembleDebugAndroidTest
       - name: Verify ephemeral instrumentation APK signature matches owner release key
         env:
           EXPECTED_CERT_SHA256: ${{ vars.BADMINTON_EXPECTED_CERT_SHA256 }}
         shell: bash
         run: |
+          bash tools/check-stable-signature.sh "$RUNNER_TEMP/pilot-tests.apk" "$EXPECTED_CERT_SHA256"
           bash tools/check-stable-signature.sh app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk "$EXPECTED_CERT_SHA256"
       - name: Enable emulator acceleration for two-version in-place upgrade
         shell: bash

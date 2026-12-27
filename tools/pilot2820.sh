@@ -13,7 +13,7 @@ from pathlib import Path
 g=Path('app/build.gradle')
 s=g.read_text()
 assert s.count('29.0-rc-test.')==1
-s=s.replace('29.0-rc-test.','28.20-pilot.')
+s=s.replace('29.0-rc-test.','29.0-pilot.')
 g.write_text(s+'\nandroid { defaultConfig { applicationIdSuffix ".pilot" } }\n')
 p=Path("app/src/main/AndroidManifest.xml")
 s=p.read_text()
@@ -28,7 +28,7 @@ cp app/build/outputs/apk/release/app-release.apk "$file"
 bash tools/check-stable-signature.sh "$file" "$EXPECTED_CERT_SHA256"
 aapt="$ANDROID_HOME/build-tools/36.0.0/aapt"
 "$aapt" dump badging "$file" > "$RUNNER_TEMP/pilot-label.txt"
-grep -E "^package: name='com\.vinayak\.badminton\.premiumv24\.pilot'.*versionName='28\.20-pilot\." "$RUNNER_TEMP/pilot-label.txt"
+grep -E "^package: name='com\.vinayak\.badminton\.premiumv24\.pilot'.*versionName='29\.0-pilot\." "$RUNNER_TEMP/pilot-label.txt"
 grep "^application-label:'Badminton Pilot'" "$RUNNER_TEMP/pilot-label.txt"
 "$aapt" dump xmltree "$file" AndroidManifest.xml > "$RUNNER_TEMP/pilot-manifest.txt"
 grep -F 'com.vinayak.badminton.premiumv24.pilot.files' "$RUNNER_TEMP/pilot-manifest.txt"

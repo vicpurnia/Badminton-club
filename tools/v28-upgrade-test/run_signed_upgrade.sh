@@ -85,6 +85,27 @@ adb shell pidof "$PKG.pilot"
 adb shell pm path "$PKG"
 adb exec-out screencap -p > "$EVIDENCE/pilot.png"
 adb shell am force-stop "$PKG.pilot"
+instrument_premium_case(){
+ local target_class="$1" method="$2" evidence="$3"
+ adb shell am instrument -w -r -e class "$target_class#$method" "$TEST_PKG/$RUNNER" \
+  | tee "$EVIDENCE/$evidence"
+ grep -q 'INSTRUMENTATION_CODE: -1' "$EVIDENCE/$evidence"
+ grep -q "INSTRUMENTATION_STATUS: test=$method" "$EVIDENCE/$evidence"
+ grep -q 'INSTRUMENTATION_STATUS_CODE: 0' "$EVIDENCE/$evidence"
+ grep -q 'OK (1 test)' "$EVIDENCE/$evidence"
+ if grep -Eq 'FAILURES!!!|INSTRUMENTATION_FAILED|shortMsg=|Process crashed' "$EVIDENCE/$evidence"; then
+  echo "Focused premium UI test failed: $method"; exit 1
+ fi
+}
+echo "Check exact four-player kit, payment and private attachments, recovery and five-year reports"
+adb install "$RUNNER_TEMP/pilot-tests.apk"
+TEST_PKG="$PKG.pilot.test"
+mkdir -p "$EVIDENCE/rc22"
+instrument_premium_case "com.vinayak.badminton.nativepreview.RC22Test" demoPaymentsAndPrivacy rc22-payment.txt
+instrument_premium_case "com.vinayak.badminton.nativepreview.RC22Test" fiveYearReports rc22-stress.txt
+adb pull "/sdcard/Android/data/$PKG.pilot/files/synthetic-2820/." "$EVIDENCE/rc22/"
+adb shell am force-stop "$PKG.pilot"
+TEST_PKG="$PKG.test"
 adb install "$TEST"
 
 instrument(){
@@ -175,18 +196,6 @@ sleep 3
 adb shell pidof "$PKG" >/dev/null
 echo "5. Verify real Android navigation across populated synthetic ledger after upgrade"
 python3 tools/v27-upgrade-test/check_populated_navigation.py
-instrument_premium_case(){
- local target_class="$1" method="$2" evidence="$3"
- adb shell am instrument -w -r -e class "$target_class#$method" "$TEST_PKG/$RUNNER" \
-  | tee "$EVIDENCE/$evidence"
- grep -q 'INSTRUMENTATION_CODE: -1' "$EVIDENCE/$evidence"
- grep -q "INSTRUMENTATION_STATUS: test=$method" "$EVIDENCE/$evidence"
- grep -q 'INSTRUMENTATION_STATUS_CODE: 0' "$EVIDENCE/$evidence"
- grep -q 'OK (1 test)' "$EVIDENCE/$evidence"
- if grep -Eq 'FAILURES!!!|INSTRUMENTATION_FAILED|shortMsg=|Process crashed' "$EVIDENCE/$evidence"; then
-  echo "Focused premium UI test failed: $method"; exit 1
- fi
-}
 echo "6. Verify accessible month actions and saved navigation/search across activity recreation"
 ACCESSIBILITY_CLASS="com.vinayak.badminton.nativepreview.V283AccessibilityStateTest"
 instrument_premium_case "$ACCESSIBILITY_CLASS" accessibilityAndScreenStateSurviveRecreation \
