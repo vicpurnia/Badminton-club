@@ -1,12 +1,14 @@
 # Owner-authorized, GitHub Actions-secret-signed test build only.
 # No key bytes or passwords are committed; no production upload, merge or installation.
 # Requires an independently verified external ledger backup and on-device acceptance.
-name: Badminton v28.3 Signed Upgrade & Premium Workflow Audit (SYNTHETIC)
+name: Badminton v28.9 Signed Upgrade & Premium Workflow Audit (SYNTHETIC)
 
 on:
   push:
-    branches: [dev/v28-3-premium-ui-20261119]
+    branches: [dev/v28-9-reports-recovery-20261227]
     paths:
+      - 'src/premium/v28_9/**'
+      - 'tools/patch_v289.py'
       - 'src/premium/v28_0/**'
       - 'src/premium/v28_1/**'
       - 'src/premium/v28_3/**'
@@ -374,7 +376,7 @@ jobs:
           build=Path("app/build.gradle")
           g=build.read_text(encoding="utf-8")
           old_code="versionCode "+str(28000+int(os.environ["GITHUB_RUN_NUMBER"]))
-          new_code="versionCode "+str(30000+int(os.environ["GITHUB_RUN_NUMBER"]))
+          new_code="versionCode "+str(31000+int(os.environ["GITHUB_RUN_NUMBER"]))
           assert g.count(old_code)==1 and g.count("27.9-dev.")==1, "v27 baseline version gate changed"
           g=g.replace(old_code,new_code).replace("27.9-dev.","28.3-dev.")
           build.write_text(g,encoding="utf-8")
@@ -494,18 +496,24 @@ jobs:
           mkdir -p "$RUNNER_TEMP/v27100-print-classes"
           javac -encoding UTF-8 -d "$RUNNER_TEMP/v27100-print-classes" src/premium/v27_9_10/PremiumV27100A4PrintGuard.java src/premium/v27_9_10/tests/V27100PrintSmoke.java
           java -ea -cp "$RUNNER_TEMP/v27100-print-classes" com.vinayak.badminton.nativepreview.V27100PrintSmoke
+      - name: Assemble v28.9, check privacy filters and reporting periods
+        run: |
+          python3 tools/patch_v289.py
+          mkdir -p "$RUNNER_TEMP/period289"
+          javac -encoding UTF-8 -d "$RUNNER_TEMP/period289" src/premium/v28_9/Period289.java src/premium/v28_9/tests/Period289Test.java
+          java -ea -cp "$RUNNER_TEMP/period289" com.vinayak.badminton.nativepreview.Period289Test
       - name: Compile unsigned debug candidate
         run: gradle --no-daemon :app:assembleDebug
       - name: Verify v26 development APK package ID and upgrade version
-        run: python3 tools/verify_v26_apk_identity.py app/build/outputs/apk/debug/app-debug.apk 28.3-dev.
+        run: python3 tools/verify_v26_apk_identity.py app/build/outputs/apk/debug/app-debug.apk 28.9-dev.
       - name: Mark final release APK as supervised signed TEST candidate
         run: |
           python3 - <<'PY'
           from pathlib import Path
           file=Path("app/build.gradle")
           text=file.read_text()
-          assert text.count('28.3-dev.')==1, "Only tested v28.3 dev source may become signed TEST"
-          file.write_text(text.replace('28.3-dev.','28.3-rc-test.'))
+          assert text.count('28.9-dev.')==1, "Only tested v28.9 dev source may become signed TEST"
+          file.write_text(text.replace('28.9-dev.','28.9-rc-test.'))
           PY
       - name: Require persistent private signing key
         shell: bash
@@ -545,14 +553,14 @@ jobs:
             }
           }
           GRADLE
-      - name: Compile owner-signed v28.3 TEST APK
+      - name: Compile owner-signed v28.9 TEST APK
         env:
           BADMINTON_KEYSTORE_PASSWORD: ${{ secrets.BADMINTON_KEYSTORE_PASSWORD }}
           BADMINTON_KEY_ALIAS: ${{ secrets.BADMINTON_KEY_ALIAS }}
           BADMINTON_KEY_PASSWORD: ${{ secrets.BADMINTON_KEY_PASSWORD }}
         run: gradle --no-daemon :app:assembleRelease
       - name: Verify TEST APK retains exact stable app ID and higher upgrade code
-        run: python3 tools/verify_v26_apk_identity.py app/build/outputs/apk/release/app-release.apk 28.3-rc-test.
+        run: python3 tools/verify_v26_apk_identity.py app/build/outputs/apk/release/app-release.apk 28.9-rc-test.
       - name: Verify TEST APK signature matches original owner's permanent certificate
         env:
           EXPECTED_CERT_SHA256: ${{ vars.BADMINTON_EXPECTED_CERT_SHA256 }}
@@ -561,7 +569,7 @@ jobs:
       - name: Upload signed TEST candidate (not a stable release)
         uses: actions/upload-artifact@v4
         with:
-          name: Badminton-Premium-v28.3-OWNER-SIGNED-TEST_NOT-PRODUCTION-attempt-${{ github.run_attempt }}
+          name: Badminton-Premium-v28.9-OWNER-SIGNED-TEST_NOT-PRODUCTION-attempt-${{ github.run_attempt }}
           path: app/build/outputs/apk/release/app-release.apk
           retention-days: 7
           if-no-files-found: error
@@ -597,6 +605,7 @@ jobs:
           cp tools/v27-upgrade-test/V27ArtifactsAfterUpgradeTest.java app/src/androidTest/java/com/vinayak/badminton/nativepreview/
           cp tools/v28-upgrade-test/V28PhotosAndReadinessTest.java app/src/androidTest/java/com/vinayak/badminton/nativepreview/
           cp tools/v28-upgrade-test/V28MemberListPhotoUiTest.java app/src/androidTest/java/com/vinayak/badminton/nativepreview/
+          cp tools/v28-upgrade-test/V289Test.java app/src/androidTest/java/com/vinayak/badminton/nativepreview/
           cp tools/v28-upgrade-test/V283WorkflowUiTest.java app/src/androidTest/java/com/vinayak/badminton/nativepreview/
           cp tools/v28-upgrade-test/V283AccessibilityStateTest.java app/src/androidTest/java/com/vinayak/badminton/nativepreview/
           cp tools/v28-upgrade-test/V283PhotoLifecycleTest.java app/src/androidTest/java/com/vinayak/badminton/nativepreview/
@@ -634,7 +643,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Perform owner-signed v25.9 -> v28.3 in-place upgrade with synthetic Room rows
+      - name: Perform owner-signed v25.9 -> v28.9 in-place upgrade with synthetic Room rows
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -648,7 +657,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Badminton-v28.3-Premium-UI-Workflow-Upgrade-Evidence-attempt-${{ github.run_attempt }}
+          name: Badminton-v28.9-Premium-UI-Workflow-Upgrade-Evidence-attempt-${{ github.run_attempt }}
           path: ${{ runner.temp }}/v28-signed-upgrade-evidence/
           retention-days: 7
           if-no-files-found: warn
