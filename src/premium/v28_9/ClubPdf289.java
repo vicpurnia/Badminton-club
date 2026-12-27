@@ -48,10 +48,10 @@ final class ClubPdf289 {
    return f;
   }catch(Exception ex){f.delete();throw ex;}
  }
- static Period289.History history(LedgerDao dao,String id,String month){
+ static Period289.History history(LedgerDao dao,String id,String anchor){
   List<Contribution> entries=dao.contributions();
   Map<String,CashCorrectionsV256.State> changes=CashCorrectionsV256.states(dao.meta().inventoryStockJson,entries);
-  Period289.History h=new Period289.History(id,month);
+  Period289.History h=new Period289.History(id,anchor);
   for(Contribution entry:entries){
    CashCorrectionsV256.State change=changes.get(entry.id);
    h.add(entry.memberId,entry.feeMonth,entry.kind,change==null?entry.amount:change.effective);
