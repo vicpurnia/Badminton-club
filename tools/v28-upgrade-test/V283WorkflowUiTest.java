@@ -38,6 +38,8 @@ public final class V283WorkflowUiTest {
  private static final String MONTH="2026-08";
  private static final String[] TABS={"Home","Members","Collect","Shuttles","Reports"};
  private static final String[] REPORTS={
+  "Premium monthly PDF","Premium quarterly PDF","Premium annual PDF",
+  "Encrypted photo backup","Verify or restore photo backup",
   "v28 BACKUP & RELEASE READINESS","v26 EXECUTIVE DASHBOARD","MONTHLY FEES & DUES",
   "CASH RECEIPT-DATE EVIDENCE","ENCRYPTED BACKUP · OPTIONAL","TEST / IMPORT ENCRYPTED BACKUP",
   "MONTH-END FINANCIAL REVIEW","BACK UP NOW","VERIFY LAST PRIVATE BACKUP",
@@ -139,6 +141,19 @@ public final class V283WorkflowUiTest {
     onMain(()->((EditText)findHint(activity.getWindow().getDecorView(),
      "Player, month, receipt ID, amount, payment method")).setText(NAME));
     await("Original member name remains searchable",()->activityText(NAME)&&!activityText("No matching cash records"));
+    // Both post-payment and reissue routes enter this fresh, unchecked dialog.
+    final Contribution savedReceipt=selectedReceipt;
+    for(int attempt=0;attempt<2;attempt++){
+     onMain(()->invoke("shareRecordedReceipt",new Class<?>[]{Member.class,Contribution.class},member,savedReceipt));
+     awaitDialog("Share receipt");
+     onMain(()->{
+      android.widget.CheckBox history=requireDialog("Share receipt").findViewWithTag("receipt:history");
+      assertNotNull(history);assertFalse("Consent must reset every time",history.isChecked());
+      history.performClick();assertTrue(history.isChecked());
+     });
+     backUntilClosed("Share receipt");
+    }
+    assertEquals("History opt-in and cancel cannot write to the ledger",before,canonical(db));
     clickActivityText("‹ Back to Collect");
     await("Back to Collect renders actual August receipt",()->
      "Collect".equals(field("tab"))&&activityText("Collect fees")&&activityText(NAME));

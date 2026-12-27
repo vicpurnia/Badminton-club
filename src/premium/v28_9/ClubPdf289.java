@@ -56,14 +56,22 @@ final class ClubPdf289 {
    CashCorrectionsV256.State change=changes.get(entry.id);
    h.add(entry.memberId,entry.feeMonth,entry.kind,change==null?entry.amount:change.effective);
   }
+  // An exact single archived fee month can be shown. Never spread a grouped total.
+  String opening=dao.meta().openingMonth;
+  for(LegacyEntry old:dao.legacy()){
+   String month=old.period;
+   if("Dec25".equalsIgnoreCase(month))month="2025-12";
+   if(month!=null&&month.matches("[0-9]{4}-(0[1-9]|1[0-2])")&&month.compareTo(opening)<0)
+    h.add(old.memberId,month,old.kind,old.amount);
+  }
   return h;
  }
  File attach(Context ctx,LedgerDao dao,Member member,String anchor,File receipt)throws Exception{
   LedgerMeta meta=dao.meta();
   Period289.History h=history(dao,member.id,anchor);
   YearMonth opening=YearMonth.parse(meta.openingMonth);
-  try(PdfDocument doc=new PdfDocument();
-      ParcelFileDescriptor fd=ParcelFileDescriptor.open(receipt,ParcelFileDescriptor.MODE_READ_ONLY);
+  PdfDocument doc=new PdfDocument();
+  try(ParcelFileDescriptor fd=ParcelFileDescriptor.open(receipt,ParcelFileDescriptor.MODE_READ_ONLY);
       PdfRenderer source=new PdfRenderer(fd)){
    if(source.getPageCount()!=1)throw new IOException("Expected a single original receipt page");
    try(PdfRenderer.Page original=source.openPage(0)){
@@ -102,7 +110,7 @@ final class ClubPdf289 {
     left("For reference only. This summary does not record another payment.",39,809,520,11,BLUE,true);
    }finally{doc.finishPage(page);}
    return save(ctx,doc,"Receipt_with_history_",2);
-  }
+  }finally{doc.close();}
  }
 
  void card(int x,String name,long amount,int color){
@@ -148,7 +156,8 @@ final class ClubPdf289 {
   }
   if(Math.addExact(shuttleCost,other)!=spending)throw new IOException("Expense breakdown does not reconcile");
   int pages=Math.max(1,(members.size()+15)/16);
-  try(PdfDocument doc=new PdfDocument()){
+  PdfDocument doc=new PdfDocument();
+  try{
    for(int index=0;index<pages;index++){
     PdfDocument.Page page=doc.startPage(new PdfDocument.PageInfo.Builder(842,595,index+1).create());
     try{
@@ -193,6 +202,6 @@ final class ClubPdf289 {
     }finally{doc.finishPage(page);}
    }
    return save(ctx,doc,"Club_"+end+"_",pages);
-  }
+  }finally{doc.close();}
  }
 }

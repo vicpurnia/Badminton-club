@@ -46,6 +46,8 @@ public final class V289Test {
    for(Contribution p:dao.contributions())if(id.equals(p.memberId)&&month.equals(p.feeMonth)&&"cash".equals(p.kind))payment=p;
    assertNotNull(player);assertNotNull(payment);
    assertEquals(1379L,ClubPdf289.history(dao,id,month).cash[5]);
+   assertEquals(489L,ClubPdf289.history(dao,id,"2026-01").cash[4]);
+   assertEquals(0L,ClubPdf289.history(dao,id,"2026-06").total());
    for(int n:new int[]{1,3,12}){
     String selected=n==1?month:n==3?"2026-09":"2026-12";
     File pdf=new ClubPdf289().report(ctx,dao,new Period289(selected,n));verify(ctx,pdf,1,"v289-period-"+n);pdf.delete();
