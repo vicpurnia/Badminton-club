@@ -221,6 +221,7 @@ instrument_premium_case "$ACCESSIBILITY_CLASS" largeTextOnNarrowScreenKeepsActio
 adb shell am force-stop "$PKG.pilot"
 TEST_PKG="$PKG.pilot.test"
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC23Test" compactNightAndBackupReview rc23-compact.txt
+source tools/v28-upgrade-test/rc25_interruption.sh
 adb pull "/sdcard/Android/data/$PKG.pilot/files/synthetic-2820/." "$EVIDENCE/rc22/"
 adb shell am force-stop "$PKG.pilot"
 TEST_PKG="$PKG.test"

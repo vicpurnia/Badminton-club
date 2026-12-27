@@ -521,9 +521,10 @@ jobs:
       - name: Assemble v28.20 and check future months, stock and search rules
         run: |
           python3 tools/patch_v2820.py
-          BADMINTON_TEST_MILESTONE=24 python3 tools/patch_rc22.py
+          BADMINTON_TEST_MILESTONE=25 python3 tools/patch_rc22.py
           python3 tools/patch_rc23.py
           python3 tools/patch_rc24.py
+          python3 tools/patch_rc25.py
           mkdir -p "$RUNNER_TEMP/period2820"
           javac -encoding UTF-8 -d "$RUNNER_TEMP/period2820" src/premium/v28_15/Period289.java src/premium/v28_20/Rules2820.java src/premium/v28_20/tests/RulesTest.java
           java -ea -cp "$RUNNER_TEMP/period2820" com.vinayak.badminton.nativepreview.RulesTest
@@ -541,7 +542,7 @@ jobs:
           import os
           old='28.20-dev.'+os.environ['GITHUB_RUN_NUMBER']
           assert text.count(old)==1
-          file.write_text(text.replace(old,'29.0-rc-test.24'))
+          file.write_text(text.replace(old,'29.0-rc-test.25'))
           PY
       - name: Require persistent private signing key
         shell: bash
@@ -678,6 +679,7 @@ jobs:
           cp src/premium/v29/DEMO_ONLY_Badminton_Dec2026.json app/src/androidTest/assets/demo.json
           cp tools/v28-upgrade-test/RC23Test.java app/src/androidTest/java/com/vinayak/badminton/nativepreview/
           cp tools/v28-upgrade-test/RC24Test.java app/src/androidTest/java/com/vinayak/badminton/nativepreview/
+          cp tools/v28-upgrade-test/RC25Test.java app/src/androidTest/java/com/vinayak/badminton/nativepreview/
           cp tools/v28-upgrade-test/RC22Test.java app/src/androidTest/java/com/vinayak/badminton/nativepreview/
           cp app/build.gradle "$RUNNER_TEMP/test-original.gradle"
           echo 'android { defaultConfig { applicationIdSuffix ".pilot" } }' >> app/build.gradle
@@ -708,6 +710,17 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           script: bash tools/v28-upgrade-test/run_signed_upgrade.sh
+      - name: Check receipt and recovery compatibility on Android 11 in a separate emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          avd-name: pilot_compat_30
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: bash tools/v28-upgrade-test/rc25_compat.sh
       - name: Preserve only synthetic upgrade test evidence
         if: always()
         uses: actions/upload-artifact@v4
