@@ -3,11 +3,13 @@ set -euo pipefail
 PKG=com.vinayak.badminton.premiumv24
 TEST_PKG="$PKG.pilot.test"
 RUNNER=androidx.test.runner.AndroidJUnitRunner
-EVIDENCE="$RUNNER_TEMP/v28-signed-upgrade-evidence/api30"
+api=$(adb shell getprop ro.build.version.sdk | tr -d "\r")
+[[ "$api" == 30 || "$api" == 33 ]]
+EVIDENCE="$RUNNER_TEMP/v28-signed-upgrade-evidence/api$api"
 mkdir -p "$EVIDENCE"
 adb install "$RUNNER_TEMP/Badminton-Pilot.apk"
 adb install "$RUNNER_TEMP/pilot-tests.apk"
-adb shell getprop ro.build.version.sdk | tee "$EVIDENCE/api.txt" | grep -q 30
+adb shell getprop ro.build.version.sdk | tee "$EVIDENCE/api.txt" | grep -q "$api"
 instrument_premium_case(){
  local target_class="$1" method="$2" evidence="$3"
  adb shell am instrument -w -r -e class "$target_class#$method" "$TEST_PKG/$RUNNER" \
@@ -24,3 +26,11 @@ instrument_premium_case "com.vinayak.badminton.nativepreview.RC22Test" demoPayme
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC24Test" captionAndPeriodReview compat-caption.txt
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC25Test" compatibilityReview compat-readiness.txt
 grep -Fq 'pilotCompatibility=7 PDFs verified inside pilot, 11 pages' "$EVIDENCE/compat-readiness.txt"
+instrument_premium_case "com.vinayak.badminton.nativepreview.RC26Test" reviewDetailsAndReports compat-details.txt
+instrument_premium_case "com.vinayak.badminton.nativepreview.RC27Test" recoveryAndDuplicateReview compat-backup.txt
+adb shell am force-stop "$PKG.pilot"
+adb shell wm size 720x1520
+adb shell wm density 320
+adb shell settings put system font_scale 2.0
+adb shell am force-stop "$PKG.pilot"
+instrument_premium_case "com.vinayak.badminton.nativepreview.RC27Test" compactQuickPreview compat-large-text.txt

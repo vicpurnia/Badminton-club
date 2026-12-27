@@ -57,8 +57,17 @@ public class RC25Test {
     c.id=UNFINISHED;c.memberId="DEMO-03";c.feeMonth="2026-12";c.kind="cash";c.method="Cash";
     c.receivedDate="2026-12-27";c.amount=700;dao.insertPayment(c);
     assertEquals(26,dao.contributions().size());
-    write(ctx,"ready25.signal","OPEN");
-    Thread.sleep(90000);fail("Expected emulator process stop before commit.");
+    File stage=new File(ctx.getCacheDir(),"interrupted27");
+    assertTrue(stage.mkdir());
+    byte[] original=demo().getBytes(StandardCharsets.UTF_8);
+    Recovery27.publish(new File(stage,"prior.json"),original,stage.getUsableSpace(),(out,data)->out.write(data));
+    Recovery27.publish(new File(stage,"partial.json"),original,stage.getUsableSpace(),(out,data)->{
+     out.write(data,0,127);out.flush();out.getFD().sync();
+     try{
+      write(ctx,"ready25.signal","OPEN");
+      Thread.sleep(90000);fail("Expected emulator process stop before commit.");
+     }catch(Exception ex){throw new IOException(ex);}
+    });
    }finally{db.endTransaction();}
   }finally{db.close();}
  }
@@ -67,6 +76,14 @@ public class RC25Test {
   try{
    LedgerDao dao=db.dao();assertEquals(25,dao.contributions().size());
    assertEquals(read(ctx,"before25.sha"),MigrationCodec.sha256(canonical(db)));
+   File stage=new File(ctx.getCacheDir(),"interrupted27");
+   assertFalse(new File(stage,"partial.json").exists());
+   byte[] original=demo().getBytes(StandardCharsets.UTF_8);
+   assertArrayEquals(original,Files.readAllBytes(new File(stage,"prior.json").toPath()));
+   Recovery27.publish(new File(stage,"retry.json"),original,stage.getUsableSpace(),(out,data)->out.write(data));
+   assertArrayEquals(original,Files.readAllBytes(new File(stage,"retry.json").toPath()));
+   assertEquals(0,stage.listFiles((dir,name)->name.endsWith(".part")).length);
+   write(ctx,"interrupted-backup.txt","Process stopped during staged backup. Old JSON identical. No partial JSON published. Retry verified.");
    assertEquals(UNFINISHED,Safety25.pending(ctx));
    assertFalse(Safety25.clear(ctx,"pay-wrong"));
    long now=System.currentTimeMillis();

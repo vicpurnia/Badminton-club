@@ -105,6 +105,7 @@ instrument_premium_case "com.vinayak.badminton.nativepreview.RC22Test" demoPayme
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC22Test" fiveYearReports rc22-stress.txt
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC24Test" captionAndPeriodReview rc24-period.txt
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC26Test" reviewDetailsAndReports rc26-quick.txt
+instrument_premium_case "com.vinayak.badminton.nativepreview.RC27Test" monthlyBreakdownAndAppendix rc27-shuttle.txt
 adb pull "/sdcard/Android/data/$PKG.pilot/files/synthetic-2820/." "$EVIDENCE/rc22/"
 adb shell am force-stop "$PKG.pilot"
 TEST_PKG="$PKG.test"
@@ -222,7 +223,10 @@ instrument_premium_case "$ACCESSIBILITY_CLASS" largeTextOnNarrowScreenKeepsActio
 adb shell am force-stop "$PKG.pilot"
 TEST_PKG="$PKG.pilot.test"
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC23Test" compactNightAndBackupReview rc23-compact.txt
+instrument_premium_case "com.vinayak.badminton.nativepreview.RC27Test" compactQuickPreview rc27-compact.txt
+instrument_premium_case "com.vinayak.badminton.nativepreview.RC27Test" recoveryAndDuplicateReview rc27-recovery.txt
 source tools/v28-upgrade-test/rc25_interruption.sh
+instrument_premium_case "com.vinayak.badminton.nativepreview.RC27Test" twentyYearReports rc27-twenty.txt
 adb pull "/sdcard/Android/data/$PKG.pilot/files/synthetic-2820/." "$EVIDENCE/rc22/"
 adb shell am force-stop "$PKG.pilot"
 TEST_PKG="$PKG.test"
