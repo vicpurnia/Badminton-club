@@ -1,12 +1,15 @@
 # Owner-authorized, GitHub Actions-secret-signed test build only.
 # No key bytes or passwords are committed; no production upload, merge or installation.
 # Requires an independently verified external ledger backup and on-device acceptance.
-name: Badminton v28.15 Signed Upgrade & Premium Workflow Audit (SYNTHETIC)
+name: Badminton v28.20 pilot and v29.0 RC Signed Upgrade & Premium Workflow Audit (SYNTHETIC)
 
 on:
   push:
-    branches: [dev/v28-15-annual-20261227]
+    branches: [dev/v28-20-pilot-20261227]
     paths:
+      - 'src/premium/v28_20/**'
+      - 'tools/patch_v2820.py'
+      - 'tools/pilot2820.sh'
       - 'src/premium/v28_15/**'
       - 'tools/patch_v2815.py'
       - 'src/premium/v28_9/**'
@@ -378,7 +381,7 @@ jobs:
           build=Path("app/build.gradle")
           g=build.read_text(encoding="utf-8")
           old_code="versionCode "+str(28000+int(os.environ["GITHUB_RUN_NUMBER"]))
-          new_code="versionCode "+str(32000+int(os.environ["GITHUB_RUN_NUMBER"]))
+          new_code="versionCode "+str(33000+int(os.environ["GITHUB_RUN_NUMBER"]))
           assert g.count(old_code)==1 and g.count("27.9-dev.")==1, "v27 baseline version gate changed"
           g=g.replace(old_code,new_code).replace("27.9-dev.","28.3-dev.")
           build.write_text(g,encoding="utf-8")
@@ -510,18 +513,24 @@ jobs:
           mkdir -p "$RUNNER_TEMP/period2815"
           javac -encoding UTF-8 -d "$RUNNER_TEMP/period2815" src/premium/v28_15/Period289.java src/premium/v28_15/tests/Period2815Test.java
           java -ea -cp "$RUNNER_TEMP/period2815" com.vinayak.badminton.nativepreview.Period2815Test
+      - name: Assemble v28.20 and check future months, stock and search rules
+        run: |
+          python3 tools/patch_v2820.py
+          mkdir -p "$RUNNER_TEMP/period2820"
+          javac -encoding UTF-8 -d "$RUNNER_TEMP/period2820" src/premium/v28_15/Period289.java src/premium/v28_20/Rules2820.java src/premium/v28_20/tests/RulesTest.java
+          java -ea -cp "$RUNNER_TEMP/period2820" com.vinayak.badminton.nativepreview.RulesTest
       - name: Compile unsigned debug candidate
         run: gradle --no-daemon :app:assembleDebug
       - name: Verify v26 development APK package ID and upgrade version
-        run: python3 tools/verify_v26_apk_identity.py app/build/outputs/apk/debug/app-debug.apk 28.15-dev.
+        run: python3 tools/verify_v26_apk_identity.py app/build/outputs/apk/debug/app-debug.apk 28.20-dev.
       - name: Mark final release APK as supervised signed TEST candidate
         run: |
           python3 - <<'PY'
           from pathlib import Path
           file=Path("app/build.gradle")
           text=file.read_text()
-          assert text.count('28.15-dev.')==1, "Only tested v28.15 dev source may become signed TEST"
-          file.write_text(text.replace('28.15-dev.','28.15-rc-test.'))
+          assert text.count('28.20-dev.')==1, "Only tested v28.20 dev source may become signed TEST"
+          file.write_text(text.replace('28.20-dev.','29.0-rc-test.'))
           PY
       - name: Require persistent private signing key
         shell: bash
@@ -561,14 +570,28 @@ jobs:
             }
           }
           GRADLE
-      - name: Compile owner-signed v28.15 TEST APK
+      - name: Sign isolated v28.20 pilot and verify package, provider and certificate
+        env:
+          BADMINTON_KEYSTORE_PASSWORD: ${{ secrets.BADMINTON_KEYSTORE_PASSWORD }}
+          BADMINTON_KEY_ALIAS: ${{ secrets.BADMINTON_KEY_ALIAS }}
+          BADMINTON_KEY_PASSWORD: ${{ secrets.BADMINTON_KEY_PASSWORD }}
+          EXPECTED_CERT_SHA256: ${{ vars.BADMINTON_EXPECTED_CERT_SHA256 }}
+        run: bash tools/pilot2820.sh
+      - name: Preserve isolated signed pilot
+        uses: actions/upload-artifact@v4
+        with:
+          name: Badminton-Pilot-v28.20-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/Badminton-Pilot.apk
+          retention-days: 7
+          if-no-files-found: error
+      - name: Compile owner-signed v29.0 TEST APK
         env:
           BADMINTON_KEYSTORE_PASSWORD: ${{ secrets.BADMINTON_KEYSTORE_PASSWORD }}
           BADMINTON_KEY_ALIAS: ${{ secrets.BADMINTON_KEY_ALIAS }}
           BADMINTON_KEY_PASSWORD: ${{ secrets.BADMINTON_KEY_PASSWORD }}
         run: gradle --no-daemon :app:assembleRelease
       - name: Verify TEST APK retains exact stable app ID and higher upgrade code
-        run: python3 tools/verify_v26_apk_identity.py app/build/outputs/apk/release/app-release.apk 28.15-rc-test.
+        run: python3 tools/verify_v26_apk_identity.py app/build/outputs/apk/release/app-release.apk 29.0-rc-test.
       - name: Verify TEST APK signature matches original owner's permanent certificate
         env:
           EXPECTED_CERT_SHA256: ${{ vars.BADMINTON_EXPECTED_CERT_SHA256 }}
@@ -577,7 +600,7 @@ jobs:
       - name: Upload signed TEST candidate (not a stable release)
         uses: actions/upload-artifact@v4
         with:
-          name: Badminton-Premium-v28.15-OWNER-SIGNED-TEST_NOT-PRODUCTION-attempt-${{ github.run_attempt }}
+          name: Badminton-Premium-v29.0-OWNER-SIGNED-TEST_NOT-PRODUCTION-attempt-${{ github.run_attempt }}
           path: app/build/outputs/apk/release/app-release.apk
           retention-days: 7
           if-no-files-found: error
@@ -615,6 +638,7 @@ jobs:
           cp tools/v28-upgrade-test/V28MemberListPhotoUiTest.java app/src/androidTest/java/com/vinayak/badminton/nativepreview/
           cp tools/v28-upgrade-test/V289Test.java app/src/androidTest/java/com/vinayak/badminton/nativepreview/
           cp tools/v28-upgrade-test/V2815Test.java app/src/androidTest/java/com/vinayak/badminton/nativepreview/
+          cp tools/v28-upgrade-test/V2820Test.java app/src/androidTest/java/com/vinayak/badminton/nativepreview/
           cp tools/v28-upgrade-test/V283WorkflowUiTest.java app/src/androidTest/java/com/vinayak/badminton/nativepreview/
           cp tools/v28-upgrade-test/V283AccessibilityStateTest.java app/src/androidTest/java/com/vinayak/badminton/nativepreview/
           cp tools/v28-upgrade-test/V283PhotoLifecycleTest.java app/src/androidTest/java/com/vinayak/badminton/nativepreview/
@@ -652,7 +676,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Perform owner-signed v25.9 -> v28.15 in-place upgrade with synthetic Room rows
+      - name: Perform owner-signed v25.9 -> v29.0 in-place upgrade with synthetic Room rows
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -666,7 +690,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Badminton-v28.15-Premium-UI-Workflow-Upgrade-Evidence-attempt-${{ github.run_attempt }}
+          name: Badminton-v29.0-Premium-UI-Workflow-Upgrade-Evidence-attempt-${{ github.run_attempt }}
           path: ${{ runner.temp }}/v28-signed-upgrade-evidence/
           retention-days: 7
           if-no-files-found: warn

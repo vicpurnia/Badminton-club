@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Ephemeral GitHub Actions Android emulator ONLY. No actual member data.
-# Uses owner-signed v25.9.1 and owner-signed v28.15, never uninstalls or clears storage.
+# Uses owner-signed v25.9.1 and owner-signed v29.0, never uninstalls or clears storage.
 set -euo pipefail
 PKG=com.vinayak.badminton.premiumv24
 TEST_PKG="${PKG}.test"
@@ -68,7 +68,7 @@ old=info(os.environ['OLD'])
 new=info(os.environ['NEW'])
 assert old[0]<new[0], f"VersionCode did not increase: {old} -> {new}"
 assert old[1].startswith("25.9.1."), "Selected baseline is not the signed v25.9.1 stable APK"
-assert new[1].startswith("28.15-rc-test."), "Selected APK is not v28.15 TEST candidate"
+assert new[1].startswith("29.0-rc-test."), "Selected APK is not v29.0 TEST candidate"
 print("Verified SAME package; ascending owner-signed version: "+str(old)+" -> "+str(new))
 PY
 
@@ -76,6 +76,15 @@ adb wait-for-device
 adb logcat -c || true
 echo "1. Install authentic owner-signed v25.9.1 stable APK in a clean emulator"
 adb install "$OLD"
+adb install "$RUNNER_TEMP/Badminton-Pilot.apk"
+adb shell pm path "$PKG.pilot" | tee "$EVIDENCE/pilot-installed.txt"
+adb shell am start -W -n "$PKG.pilot/com.vinayak.badminton.nativepreview.MainActivity" | tee "$EVIDENCE/pilot-launch.txt"
+grep -q 'Status: ok' "$EVIDENCE/pilot-launch.txt"
+sleep 2
+adb shell pidof "$PKG.pilot"
+adb shell pm path "$PKG"
+adb exec-out screencap -p > "$EVIDENCE/pilot.png"
+adb shell am force-stop "$PKG.pilot"
 adb install "$TEST"
 
 instrument(){
@@ -156,7 +165,7 @@ grep -q 'INSTRUMENTATION_STATUS_CODE: 0' "$EVIDENCE/v283-premium-workflow-ui.txt
 grep -q 'OK (1 test)' "$EVIDENCE/v283-premium-workflow-ui.txt"
 if grep -Eq "FAILURES!!!|INSTRUMENTATION_FAILED|shortMsg=|Process crashed" \
  "$EVIDENCE/v283-premium-workflow-ui.txt"; then
- echo "v28.15 premium workflow UI test failed"; exit 1
+ echo "v29.0 premium workflow UI test failed"; exit 1
 fi
 adb shell am force-stop "$PKG" || true
 # Launch the target activity directly. Monkey/launcher launch can provoke
@@ -214,6 +223,14 @@ instrument_premium_case "com.vinayak.badminton.nativepreview.V289Test" \
 instrument_premium_case "com.vinayak.badminton.nativepreview.V2815Test" \
  yearCloseAndReceiptPreview v2815-year-and-receipt.txt
 
+adb shell am force-stop "$PKG"
+instrument_premium_case "com.vinayak.badminton.nativepreview.V2820Test" verifyPilotFeatures v2820-pilot-features.txt
+mkdir -p "$EVIDENCE/preview2820"
+adb pull "/sdcard/Android/data/$PKG/files/synthetic-2820/." "$EVIDENCE/preview2820/"
+test -s "$EVIDENCE/preview2820/matrix.pdf"
+test -s "$EVIDENCE/preview2820/receipt-full.pdf"
+adb shell pm path "$PKG.pilot"
+adb shell am force-stop "$PKG"
 echo "11. Verify retained form errors, Cancel/Back, and exactly-once synthetic metadata retries"
 # This case intentionally commits two non-financial metadata events. Keep it
 # after every original-fixture assertion and after restoring the display.
@@ -236,5 +253,5 @@ if ! adb exec-out screencap -p > "$EVIDENCE/v28-synthetic-post-upgrade.png" 2>/d
  rm -f "$EVIDENCE/v28-synthetic-post-upgrade.png"
  echo "::warning::Emulator screenshot unavailable; data-preservation checks passed."
 fi
-echo "SIGNED v25.9.1 -> v28.15, same-package in-place synthetic Room persistence PASSED."
+echo "SIGNED v25.9.1 -> v29.0, same-package in-place synthetic Room persistence PASSED."
 echo "Not a production ledger migration, actual real-phone testing, or restoration acceptance."
