@@ -161,7 +161,7 @@ public class RC25Test {
    for(int j=0;j<120;j++){
     String key=YearMonth.of(2026,1).plusMonths(j).toString();
     payments.put(new JSONObject().put("id","p"+i+"-"+j).put("playerId","p"+i).put("date",key+"-05").put("feeMonth",key)
-     .put("kind","cash").put("amount",1000).put("method","Cash").put("note","Synthetic").put("historical",false).put("dateApprox",false));
+     .put("kind","cash").put("amount",1000).put("method","Cash").put("note","Synthetic ₹ परीक्षण").put("historical",false).put("dateApprox",false));
    }
   }
   ledger.put("openingMonth","2026-01").put("inventoryStock",new JSONObject()).put("players",players).put("payments",payments);
@@ -172,6 +172,11 @@ public class RC25Test {
    MigrationCodec.Preview source=MigrationCodec.inspect(envelope.toString());
    assertEquals(12000000,source.closingBalance);MigrationCodec.importChecked(db,source);LedgerDao dao=db.dao();
    assertEquals(100,dao.members().size());assertEquals(12000,dao.contributions().size());
+   LedgerMeta meta=dao.meta();
+   assertTrue(meta.sourceLedgerJson.getBytes(StandardCharsets.UTF_8).length>2097152);
+   assertEquals(source.hash,MigrationCodec.sha256(meta.sourceLedgerJson));
+   assertTrue(meta.sourceLedgerJson.equals(MigrationCodec.canonical(source.ledger)));
+   write(ctx,"ledger-window.txt","12,000 rows · "+meta.sourceLedgerJson.getBytes(StandardCharsets.UTF_8).length+" bytes · original canonical UTF-8 and SHA-256 match");
    ClubPdf289 render=new ClubPdf289();
    for(int n:new int[]{1,3,12})inspect(ctx,render.report(ctx,dao,new Period289("2035-12",n)),"decade-"+n,7);
    inspect(ctx,render.annual(ctx,dao,new Period289("2035-12",12)),"decade-comparison",8);

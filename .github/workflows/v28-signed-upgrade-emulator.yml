@@ -12,6 +12,7 @@ on:
       - 'tools/patch_rc23.py'
       - 'tools/patch_rc24.py'
       - 'tools/patch_rc25.py'
+      - 'tools/patch_rc25_window.py'
       - 'src/premium/v28_20/**'
       - 'tools/patch_v2820.py'
       - 'tools/pilot2820.sh'
@@ -525,6 +526,7 @@ jobs:
           python3 tools/patch_rc23.py
           python3 tools/patch_rc24.py
           python3 tools/patch_rc25.py
+          python3 tools/patch_rc25_window.py
           mkdir -p "$RUNNER_TEMP/period2820"
           javac -encoding UTF-8 -d "$RUNNER_TEMP/period2820" src/premium/v28_15/Period289.java src/premium/v28_20/Rules2820.java src/premium/v28_20/tests/RulesTest.java
           java -ea -cp "$RUNNER_TEMP/period2820" com.vinayak.badminton.nativepreview.RulesTest
