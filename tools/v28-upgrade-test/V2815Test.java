@@ -56,7 +56,12 @@ public final class V2815Test {
      TextView pos=root.findViewWithTag("preview:position");
      if(pos==null||!value.contentEquals(pos.getText()))continue;
      assertTrue(root.findViewWithTag("preview:whatsapp").isEnabled());
-     if(click!=null)assertTrue(root.findViewWithTag(click).performClick());
+     if(click!=null){
+      Preview2815.Reader page=root.findViewWithTag("preview:page");
+      page.zoom(1.5f);assertTrue(page.scale>1f);page.reset();assertEquals(1f,page.scale,0.001f);
+      View button=root.findViewWithTag(click);assertNotNull(button);assertTrue(button.isEnabled());
+      assertTrue(button.performClick());
+     }
      done.set(true);break;
     }
    });
@@ -88,7 +93,7 @@ public final class V2815Test {
    YearMonth end=YearMonth.of(2026,12),now=end.plusMonths(1);
    Accounts2815.Statement s=new Accounts2815.Statement(dao,player,end,false);
    assertEquals(12,s.lines.size());assertEquals(1379,s.lines.get(7).paid);
-   File memberPdf=new ClubPdf289().statement(ctx,s);sample(ctx,memberPdf,1,true,"member");memberPdf.delete();
+   File memberPdf=new ClubPdf289().statement(ctx,s);sample(ctx,memberPdf,1,false,"member");memberPdf.delete();
    for(int n:new int[]{1,3,12,13}){
     String selected=n==1?month:n==3?"2026-09":n==12?"2026-12":"2027-03";
     File pdf=new ClubPdf289().report(ctx,dao,new Period289(selected,Math.min(n,12),n==13));
@@ -104,7 +109,7 @@ public final class V2815Test {
     String untouched=ledger(copy);
     try{copy.runInTransaction(()->{r.commit(c,"Test review",false,now);});fail("Unchecked discrepancy");}catch(IllegalArgumentException expected){}
     assertEquals(untouched,ledger(copy));
-    try{copy.runInTransaction(()->{r.commit(c,"Test rollback",true,now);throw new IllegalStateException("rollback");});fail("Should roll back");}
+    try{copy.runInTransaction((Runnable)()->{r.commit(c,"Test rollback",true,now);throw new IllegalStateException("rollback");});fail("Should roll back");}
     catch(IllegalStateException expected){assertEquals("rollback",expected.getMessage());}
     assertEquals(untouched,ledger(copy));
     copy.runInTransaction(()->{r.commit(c,"Synthetic year review",true,now);});
@@ -124,7 +129,7 @@ public final class V2815Test {
      }catch(Exception ex){throw new AssertionError(ex);}
     });
     awaitPage(activity,"1 / 2","preview:next");
-    awaitPage(activity,"2 / 2","preview:prev");
+    awaitPage(activity,"2 / 2","preview:previous");
     awaitPage(activity,"1 / 2",null);
    }
    assertFalse(source.exists());assertEquals(before,ledger(db));
