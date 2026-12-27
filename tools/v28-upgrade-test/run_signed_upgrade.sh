@@ -217,6 +217,12 @@ adb shell settings put secure show_ime_with_hard_keyboard 1
 adb shell am force-stop "$PKG"
 instrument_premium_case "$ACCESSIBILITY_CLASS" largeTextOnNarrowScreenKeepsActionsReachable \
  v283-narrow-large-text.txt
+adb shell am force-stop "$PKG.pilot"
+TEST_PKG="$PKG.pilot.test"
+instrument_premium_case "com.vinayak.badminton.nativepreview.RC23Test" compactNightAndBackupReview rc23-compact.txt
+adb pull "/sdcard/Android/data/$PKG.pilot/files/synthetic-2820/." "$EVIDENCE/rc22/"
+adb shell am force-stop "$PKG.pilot"
+TEST_PKG="$PKG.test"
 restore_test_display
 adb shell am force-stop "$PKG"
 echo "9. Verify receipt search/filter recreation, system Back, and stale index rejection"

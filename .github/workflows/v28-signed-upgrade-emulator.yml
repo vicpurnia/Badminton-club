@@ -520,6 +520,7 @@ jobs:
         run: |
           python3 tools/patch_v2820.py
           python3 tools/patch_rc22.py
+          python3 tools/patch_rc23.py
           mkdir -p "$RUNNER_TEMP/period2820"
           javac -encoding UTF-8 -d "$RUNNER_TEMP/period2820" src/premium/v28_15/Period289.java src/premium/v28_20/Rules2820.java src/premium/v28_20/tests/RulesTest.java
           java -ea -cp "$RUNNER_TEMP/period2820" com.vinayak.badminton.nativepreview.RulesTest
@@ -669,6 +670,7 @@ jobs:
           GRADLE
           mkdir -p app/src/androidTest/assets
           cp src/premium/v29/DEMO_ONLY_Badminton_Dec2026.json app/src/androidTest/assets/demo.json
+          cp tools/v28-upgrade-test/RC23Test.java app/src/androidTest/java/com/vinayak/badminton/nativepreview/
           cp tools/v28-upgrade-test/RC22Test.java app/src/androidTest/java/com/vinayak/badminton/nativepreview/
           cp app/build.gradle "$RUNNER_TEMP/test-original.gradle"
           echo 'android { defaultConfig { applicationIdSuffix ".pilot" } }' >> app/build.gradle
@@ -699,6 +701,34 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           script: bash tools/v28-upgrade-test/run_signed_upgrade.sh
+      - name: Retrieve exact RC22 pilot for separate regression run
+        uses: actions/download-artifact@v4
+        with:
+          name: Badminton-Pilot-v29.0-attempt-1
+          repository: vicpurnia/Badminton-club
+          run-id: 52130393799
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/recheck22
+      - name: Verify prior pilot before running corrected checkbox assertions
+        env:
+          EXPECTED_CERT_SHA256: ${{ vars.BADMINTON_EXPECTED_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/recheck22"
+          echo '4f3b18aa689f3ec32913f3262b978efad24b2b99f17b8c05dc46da6d1d4b6a6c  Badminton-Pilot.apk' | sha256sum -c -
+          cd "$GITHUB_WORKSPACE"
+          bash tools/check-stable-signature.sh "$RUNNER_TEMP/recheck22/Badminton-Pilot.apk" "$EXPECTED_CERT_SHA256"
+      - name: Run pilot tests again against the original RC22 APK in another emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          avd-name: separate_rc22
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: bash tools/v28-upgrade-test/recheck_rc22.sh
       - name: Preserve only synthetic upgrade test evidence
         if: always()
         uses: actions/upload-artifact@v4

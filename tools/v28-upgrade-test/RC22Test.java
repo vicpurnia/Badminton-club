@@ -37,7 +37,12 @@ public class RC22Test {
   return new String(bytes(InstrumentationRegistry.getInstrumentation().getContext().getAssets().open("demo.json")),StandardCharsets.UTF_8);
  }
  static void tap(ActivityScenario<MainActivity> a,String tag)throws Exception{
-  await(a,tag,v->assertTrue(tag,v.performClick()));idle();
+  await(a,tag,v->{
+   if(v instanceof CheckBox){
+    CheckBox box=(CheckBox)v;boolean was=box.isChecked();box.performClick();
+    assertEquals(tag,!was,box.isChecked());
+   }else assertTrue(tag,v.performClick());
+  });idle();
  }
  static void button(ActivityScenario<MainActivity> a,int id)throws Exception{
   for(int i=0;i<150;i++){
