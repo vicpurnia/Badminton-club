@@ -7,7 +7,7 @@ def replace(old,new,count=1):
     s=s.replace(old,new)
 main=app/"MainActivity.java"
 s=main.read_text()
-rc=int(os.environ["GITHUB_RUN_NUMBER"])
+rc=os.environ.get("BADMINTON_TEST_MILESTONE",os.environ["GITHUB_RUN_NUMBER"])
 replace('?"v28.20 PILOT":"v29.0 RC TEST"',f'?"v29.0 PILOT · RC{rc}":"v29.0 RC{rc} TEST"',2)
 replace('amount.setHint("Actual payment amount (₹)")','amount.setTag("rc:amount");amount.setHint("Actual payment amount (₹)")')
 replace('form.addView(text("CONTRIBUTION MONTH",11,GRAY,true));gap(form,9);\n   EditText month=PremiumV283Ui.field(this);month.setSingleLine(true);month.setText(reportMonth);\n   month.setFocusable','form.addView(text("CONTRIBUTION MONTH",11,GRAY,true));gap(form,9);\n   EditText month=PremiumV283Ui.field(this);month.setSingleLine(true);month.setText(reportMonth);month.setTag("rc:month");\n   month.setFocusable')

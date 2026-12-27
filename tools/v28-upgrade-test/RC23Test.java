@@ -56,7 +56,17 @@ public class RC23Test {
      assertEquals(Integer.valueOf(6),group.findViewById(group.getCheckedRadioButtonId()).getTag());
      group.requestRectangleOnScreen(new android.graphics.Rect(0,0,group.getWidth(),group.getHeight()),true);
     });
-    screenshot(ctx,"months-compact");button(a,android.R.id.button1);
+    idle();
+    for(String tag:new String[]{"receipt:preview","receipt:cancel"})await(a,tag,v->{
+     android.graphics.Rect shown=new android.graphics.Rect();
+     assertTrue(v.getGlobalVisibleRect(shown));
+     assertEquals(v.getHeight(),shown.height());assertEquals(v.getWidth(),shown.width());
+     assertTrue(v.isEnabled());assertTrue(v.isClickable());assertTrue(v.getHeight()>0);
+     assertEquals(0,((Button)v).getLayout().getEllipsisCount(0));
+    });
+    screenshot(ctx,"months-compact");tap(a,"receipt:cancel");
+    a.onActivity(activity->invoke(activity,"shareRecordedReceipt",new Class<?>[]{Member.class,Contribution.class},chosen,payment));
+    defaults(a);tap(a,"receipt:history");tap(a,"receipt:preview");
     Preview2815 preview=page(a,1,2);
     a.onActivity(activity->{
      assertTrue(preview.dark);assertTrue(preview.image.getHeight()>0);

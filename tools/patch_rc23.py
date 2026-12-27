@@ -67,6 +67,39 @@ replace('LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(0,-2,1);cp.s
 replace('amount.setHint("Actual payment amount (₹)")','amount.setHint(PremiumV283Ui.compact(this)?"₹":"Actual payment amount (₹)")')
 replace('amount.setTextSize(23);amount.setTypeface','amount.setTextSize(PremiumV283Ui.compact(this)?18:23);amount.setTypeface')
 replace('save.setTag("rc:save");','save.setTag("rc:save");save.setSingleLine(false);')
+# Keep the platform button bar out of the compact layout. It can clip the
+# second action when the system stacks the translated controls at 200%.
+replace('''  new AlertDialog.Builder(this).setTitle(legacy?"Share statement":"Share receipt")
+   .setView(scroll).setNegativeButton("Cancel",null)
+   .setPositiveButton("Preview & share",(d,w)->{''','''  Runnable requestPreview=()->{''')
+replace('''   }).show();
+ }
+ private void premiumReport(int span){''','''   };
+  String heading=legacy?"Share statement":"Share receipt";
+  if(!vertical23){
+   new AlertDialog.Builder(this).setTitle(heading).setView(scroll).setNegativeButton("Cancel",null)
+    .setPositiveButton("Preview & share",(d,w)->requestPreview.run()).show();
+   return;
+  }
+  Dialog sheet=new Dialog(this);sheet.requestWindowFeature(Window.FEATURE_NO_TITLE);
+  LinearLayout frame=col();frame.setBackground(bg(Color.WHITE,18));pad(frame,8,10);
+  TextView title=text(heading,18,DARK,true);pad(title,14,7);frame.addView(title,fill());
+  frame.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
+  Button preview=button("Preview",()->{sheet.dismiss();requestPreview.run();});
+  Button cancel=secondaryButton("Cancel",sheet::dismiss);
+  preview.setTag("receipt:preview");cancel.setTag("receipt:cancel");
+  preview.setSingleLine(false);cancel.setSingleLine(false);
+  gap(frame,6);frame.addView(preview,fill());gap(frame,6);frame.addView(cancel,fill());
+  sheet.setContentView(frame);sheet.show();
+  Window win=sheet.getWindow();
+  if(win!=null){
+   win.setBackgroundDrawableResource(android.R.color.transparent);
+   win.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+   win.setLayout(Math.min(dp(480),getResources().getDisplayMetrics().widthPixels-dp(20)),
+    Math.min(dp(800),(int)(getResources().getDisplayMetrics().heightPixels*.9f)));
+  }
+ }
+ private void premiumReport(int span){''')
 main.write_text(s)
 preview=app/"Preview2815.java"
 s=preview.read_text()
