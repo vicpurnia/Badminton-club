@@ -23,4 +23,4 @@ instrument_premium_case(){
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC22Test" demoPaymentsAndPrivacy compat-payment.txt
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC24Test" captionAndPeriodReview compat-caption.txt
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC25Test" compatibilityReview compat-readiness.txt
-adb pull "/sdcard/Android/data/$PKG.pilot/files/synthetic-2820/." "$EVIDENCE/"
+grep -Fq 'pilotCompatibility=7 PDFs verified inside pilot, 11 pages' "$EVIDENCE/compat-readiness.txt"

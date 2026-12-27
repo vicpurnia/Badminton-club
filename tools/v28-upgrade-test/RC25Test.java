@@ -125,6 +125,20 @@ public class RC25Test {
     tap(a,"home:readiness");await(a,"readiness:hold",v->assertTrue(v.isShown()));
     screenshot(ctx,"readiness-phone");button(a,android.R.id.button2);
    }
+   // Android 11 keeps the pilot files private. Return only a test summary.
+   int count=0;
+   for(String name:new String[]{"receipt-payment","receipt-reissue","receipt-caption","receipt-adjusted","period-1","period-3","period-12"}){
+    File pdf=new File(dir(ctx),name+".pdf");assertTrue(name,pdf.isFile());
+    try(android.os.ParcelFileDescriptor fd=android.os.ParcelFileDescriptor.open(pdf,android.os.ParcelFileDescriptor.MODE_READ_ONLY);
+        android.graphics.pdf.PdfRenderer doc=new android.graphics.pdf.PdfRenderer(fd)){
+     int pages=name.equals("receipt-caption")?3:(name.equals("receipt-adjusted")||name.equals("receipt-payment"))?2:1;
+     assertEquals(pages,doc.getPageCount());count+=pages;
+    }
+   }
+   assertEquals(11,count);
+   android.os.Bundle proof=new android.os.Bundle();
+   proof.putString("pilotCompatibility","7 PDFs verified inside pilot, 11 pages");
+   androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().sendStatus(2,proof);
    assertEquals(before,canonical(db));
   }finally{db.close();}
  }
