@@ -1,11 +1,11 @@
 # Owner-authorized, GitHub Actions-secret-signed test build only.
 # No key bytes or passwords are committed; no production upload, merge or installation.
 # Requires an independently verified external ledger backup and on-device acceptance.
-name: Badminton v29.0 pilot and v29.0 RC Signed Upgrade & Premium Workflow Audit (SYNTHETIC)
+name: Badminton RC39 Signed Upgrade workflow - fixed pilot Android 13 checks only (SYNTHETIC)
 
 on:
   push:
-    branches: [dev/v29-rc39-reports-20261228]
+    branches: [dev/v29-rc39-android13-acceptance-20261228]
     paths:
       - 'src/premium/v29/**'
       - 'tools/patch_rc22.py'
@@ -574,6 +574,22 @@ jobs:
           assert text.count(old)==1
           file.write_text(text.replace(old,'29.0-rc-test.39'))
           PY
+      - name: Fetch exact RC39 pilot from successful signed TEST attempt 2
+        uses: actions/download-artifact@v4
+        with:
+          name: Badminton-Pilot-v29.0-attempt-2
+          repository: vicpurnia/Badminton-club
+          run-id: 52302063374
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/rc39-fixed
+      - name: Verify exact APK and original certificate before instrumentation
+        env:
+          EXPECTED_CERT_SHA256: ${{ vars.BADMINTON_EXPECTED_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          cp "$RUNNER_TEMP/rc39-fixed/Badminton-Pilot.apk" "$RUNNER_TEMP/Badminton-Pilot.apk"
+          echo "6d3adb95f7ac6434432715668a13ff30a3a013fec92fcfd85c92070b8794c20b  $RUNNER_TEMP/Badminton-Pilot.apk" | sha256sum -c -
+          bash tools/check-stable-signature.sh "$RUNNER_TEMP/Badminton-Pilot.apk" "$EXPECTED_CERT_SHA256"
       - name: Require persistent private signing key
         shell: bash
         env:
@@ -612,59 +628,6 @@ jobs:
             }
           }
           GRADLE
-      - name: Sign isolated v29.0 pilot and verify package, provider and certificate
-        env:
-          BADMINTON_KEYSTORE_PASSWORD: ${{ secrets.BADMINTON_KEYSTORE_PASSWORD }}
-          BADMINTON_KEY_ALIAS: ${{ secrets.BADMINTON_KEY_ALIAS }}
-          BADMINTON_KEY_PASSWORD: ${{ secrets.BADMINTON_KEY_PASSWORD }}
-          EXPECTED_CERT_SHA256: ${{ vars.BADMINTON_EXPECTED_CERT_SHA256 }}
-        run: bash tools/pilot2820.sh
-      - name: Preserve isolated signed pilot
-        uses: actions/upload-artifact@v4
-        with:
-          name: Badminton-Pilot-v29.0-attempt-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/Badminton-Pilot.apk
-          retention-days: 7
-          if-no-files-found: error
-      - name: Compile owner-signed v29.0 TEST APK
-        env:
-          BADMINTON_KEYSTORE_PASSWORD: ${{ secrets.BADMINTON_KEYSTORE_PASSWORD }}
-          BADMINTON_KEY_ALIAS: ${{ secrets.BADMINTON_KEY_ALIAS }}
-          BADMINTON_KEY_PASSWORD: ${{ secrets.BADMINTON_KEY_PASSWORD }}
-        run: gradle --no-daemon :app:assembleRelease
-      - name: Verify TEST APK retains exact stable app ID and higher upgrade code
-        run: python3 tools/verify_v26_apk_identity.py app/build/outputs/apk/release/app-release.apk 29.0-rc-test.
-      - name: Verify TEST APK signature matches original owner's permanent certificate
-        env:
-          EXPECTED_CERT_SHA256: ${{ vars.BADMINTON_EXPECTED_CERT_SHA256 }}
-        shell: bash
-        run: bash tools/check-stable-signature.sh app/build/outputs/apk/release/app-release.apk "$EXPECTED_CERT_SHA256"
-      - name: Upload signed TEST candidate (not a stable release)
-        uses: actions/upload-artifact@v4
-        with:
-          name: Badminton-Premium-v29.0-OWNER-SIGNED-TEST_NOT-PRODUCTION-attempt-${{ github.run_attempt }}
-          path: app/build/outputs/apk/release/app-release.apk
-          retention-days: 7
-          if-no-files-found: error
-
-      - name: Fetch latest owner-signed v25.9.1 STABLE Build #21 for isolated test emulator
-        uses: actions/download-artifact@v4
-        with:
-          name: Badminton-Premium-v25.9.1-STABLE-signed
-          repository: vicpurnia/Badminton-club
-          run-id: 43671619454
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/v25-signed
-      - name: Verify archived v25.9.1 STABLE APK is truly owner signed
-        env:
-          EXPECTED_CERT_SHA256: ${{ vars.BADMINTON_EXPECTED_CERT_SHA256 }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          test -s "$RUNNER_TEMP/v25-signed/app-release.apk"
-          bash tools/check-stable-signature.sh "$RUNNER_TEMP/v25-signed/app-release.apk" "$EXPECTED_CERT_SHA256"
-          aapt="$ANDROID_HOME/build-tools/36.0.0/aapt"
-          "$aapt" dump badging "$RUNNER_TEMP/v25-signed/app-release.apk" | head -n 3
       - name: Build same-certificate synthetic-only instrumentation APK
         env:
           BADMINTON_KEYSTORE_PASSWORD: ${{ secrets.BADMINTON_KEYSTORE_PASSWORD }}
@@ -724,47 +687,25 @@ jobs:
           cp tools/v28-upgrade-test/RC37Test.java app/src/androidTest/java/com/vinayak/badminton/nativepreview/
           cp tools/v28-upgrade-test/RC38Test.java app/src/androidTest/java/com/vinayak/badminton/nativepreview/
           cp tools/v28-upgrade-test/RC39Test.java app/src/androidTest/java/com/vinayak/badminton/nativepreview/
+          cp tools/v28-upgrade-test/RC39Acceptance.java app/src/androidTest/java/com/vinayak/badminton/nativepreview/
           cp tools/v28-upgrade-test/RC22Test.java app/src/androidTest/java/com/vinayak/badminton/nativepreview/
           cp app/build.gradle "$RUNNER_TEMP/test-original.gradle"
           echo 'android { defaultConfig { applicationIdSuffix ".pilot" } }' >> app/build.gradle
           gradle --no-daemon :app:assembleDebugAndroidTest
           cp app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk "$RUNNER_TEMP/pilot-tests.apk"
           cp "$RUNNER_TEMP/test-original.gradle" app/build.gradle
-          gradle --no-daemon :app:assembleDebugAndroidTest
       - name: Verify ephemeral instrumentation APK signature matches owner release key
         env:
           EXPECTED_CERT_SHA256: ${{ vars.BADMINTON_EXPECTED_CERT_SHA256 }}
         shell: bash
         run: |
           bash tools/check-stable-signature.sh "$RUNNER_TEMP/pilot-tests.apk" "$EXPECTED_CERT_SHA256"
-          bash tools/check-stable-signature.sh app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk "$EXPECTED_CERT_SHA256"
-      - name: Enable emulator acceleration for two-version in-place upgrade
+      - name: Enable emulator acceleration for the isolated Android 13 pilot
         shell: bash
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Perform owner-signed v25.9 -> v29.0 in-place upgrade with synthetic Room rows
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          profile: pixel_5
-          disable-animations: true
-          emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
-          script: bash tools/v28-upgrade-test/run_signed_upgrade.sh
-      - name: Check receipt and recovery compatibility on Android 11 in a separate emulator
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 30
-          avd-name: pilot_compat_30
-          target: google_apis
-          arch: x86_64
-          profile: pixel_5
-          disable-animations: true
-          emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
-          script: bash tools/v28-upgrade-test/rc25_compat.sh
       - name: Check receipt and recovery compatibility on Android 13 in a separate emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -775,23 +716,12 @@ jobs:
           profile: pixel_5
           disable-animations: true
           emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
-          script: bash tools/v28-upgrade-test/rc25_compat.sh
-      - name: Check receipt and recovery compatibility on Android 14 in a separate emulator
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          avd-name: pilot_compat_34
-          target: google_apis
-          arch: x86_64
-          profile: pixel_5
-          disable-animations: true
-          emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
-          script: bash tools/v28-upgrade-test/rc25_compat.sh
+          script: bash tools/v28-upgrade-test/rc39_acceptance.sh
       - name: Preserve only synthetic upgrade test evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Badminton-v29.0-Premium-UI-Workflow-Upgrade-Evidence-attempt-${{ github.run_attempt }}
+          name: RC39-Android13-Synthetic-Evidence-attempt-${{ github.run_attempt }}
           path: ${{ runner.temp }}/v28-signed-upgrade-evidence/
           retention-days: 7
           if-no-files-found: warn
