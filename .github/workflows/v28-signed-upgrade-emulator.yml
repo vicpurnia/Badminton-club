@@ -737,7 +737,13 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           script: bash tools/v28-upgrade-test/pilot_roundtrip.sh source
+      - name: Detect completed synthetic export independently of print outcome
+        id: has_export
+        if: ${{ !cancelled() }}
+        run: |
+          if test -s "$RUNNER_TEMP/roundtrip/Roundtrip33.json"; then echo 'ready=yes' >> "$GITHUB_OUTPUT"; fi
       - name: Restore the RC31 file via Documents on a fresh RC33 pilot and verify reopening
+        if: ${{ !cancelled() && steps.has_export.outputs.ready == 'yes' }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35

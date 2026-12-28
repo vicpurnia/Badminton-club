@@ -45,7 +45,14 @@ public class PilotRoundTripTest {
   long until=SystemClock.elapsedRealtime()+wait;
   Pattern p=Pattern.compile(key,Pattern.CASE_INSENSITIVE|Pattern.DOTALL);
   do{
-   AccessibilityNodeInfo a=find(ui.getRootInActiveWindow(),p);if(a!=null)return a;
+   AccessibilityNodeInfo root=ui.getRootInActiveWindow();
+   if(find(root,Pattern.compile("Pixel Launcher isn.t responding"))!=null){
+    AccessibilityNodeInfo waitButton=find(root,Pattern.compile("android:id/aerr_wait"));
+    if(waitButton!=null&&"android".equals(String.valueOf(waitButton.getPackageName()))){
+     waitButton.performAction(AccessibilityNodeInfo.ACTION_CLICK);Thread.sleep(750);continue;
+    }
+   }
+   AccessibilityNodeInfo a=find(root,p);if(a!=null)return a;
    Thread.sleep(250);
   }while(SystemClock.elapsedRealtime()<until);
   return null;
@@ -56,7 +63,7 @@ public class PilotRoundTripTest {
   for(int i=0;i<v.getChildCount();i++)record(v.getChild(i),text);
  }
  private AccessibilityNodeInfo need(String key)throws Exception{
-  AccessibilityNodeInfo a=waitView(key,18000);
+  AccessibilityNodeInfo a=waitView(key,30000);
   if(a==null){
    StringBuilder log=new StringBuilder();record(ui.getRootInActiveWindow(),log);
    fail("Missing "+key+"\n"+log);
