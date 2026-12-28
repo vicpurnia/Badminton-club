@@ -23,8 +23,9 @@
     TextView summary=text("Opening "+rupee(y.opening)+"   ·   Closing "+rupee(y.closing)+"\nIncome "+rupee(y.income)+"   ·   Spent "+rupee(y.spent)+"\n"+y.status(),15,DARK,true);
     summary.setTag("premium39:summary");body.addView(summary);gap(body,12);
     body.addView(text(data.usageLine()+"\n"+data.projection,15,DARK,true));
-    body.addView(text("Count distinct playing days for this period only. Leave blank if unknown.",14,GRAY,false));
-    EditText days=PremiumV283Ui.field(this);days.setSaveEnabled(false);days.setTag("premium39:days");days.setHint("Playing days · 1–"+y.possibleDays);
+    TextView limit=text("Playing days · 1–"+y.possibleDays+"\nCount each day once. Leave blank if unknown.",14,GRAY,false);
+    limit.setTag("premium39:limit");limit.setSingleLine(false);body.addView(limit,fill());
+    EditText days=PremiumV283Ui.field(this);days.setSaveEnabled(false);days.setTag("premium39:days");days.setHint("Days");days.setContentDescription("Playing days, 1 to "+y.possibleDays);
     days.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);body.addView(days,fill());
     String[] names={"Preview PDF","Save PDF to device","Keep in report archive"};
     for(int i=0;i<3;i++){
@@ -71,7 +72,7 @@
        Button item=secondaryButton(e.label,()->{dlg.dismiss();previewPdf(()->e.preview(MainActivity.this),"Archived · "+e.label.split("\n")[0],"");});
        item.setSingleLine(false);item.setTag("archive39:"+matches);results.addView(item,fill());gap(results,6);
       }
-      count.setText(files.isEmpty()?"No saved reports. Choose Keep in report archive from a premium report.":matches+" matching reports");
+      count.setText(files.isEmpty()?"No saved reports. Choose Keep in report archive from a premium report.":matches==1?"1 matching report":matches+" matching reports");
       if(matches>limit[0])results.addView(secondaryButton("Show more",()->{limit[0]+=20;run();}),fill());
      }
     };

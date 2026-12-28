@@ -29,6 +29,8 @@ change('    Button dashboard33=button(','''    Button statement39=secondaryButto
 change('     Insights37.stock(java.time.LocalDate.now(),end,stock37,reserve37,used);','''     Insights37.stock(java.time.LocalDate.now(),end,stock37,reserve37,used)+"\\n"+Period39.runway(java.time.LocalDate.now(),end,stock37,used);''')
 change('    body.addView(text("Private · as of "+now+', '    if(!PremiumV283Ui.compact(this))body.addView(text("Private · as of "+now+')
 change('setTitle("Collections & lifetime totals")','setTitle(PremiumV283Ui.compact(this)?"Collect · "+now:"Collections & lifetime totals")')
+change('Optional · count distinct playing days from attendance for this period. Used for this report only.', 'Playing days · 1–"+report.possibleDays+". Count each day once. Leave blank if unknown.')
+change('days.setHint("Playing days · 1–"+report.possibleDays);','days.setHint("Days");days.setContentDescription("Playing days, 1 to "+report.possibleDays);')
 change('    Button review=button("Review monthly allocation"', '    future.setSingleLine(false);future.setMinHeight(dp(48));\n    Button review=button("Review monthly allocation"')
 change('report.net<0?0xff9a491e:GREEN','report.net<0?ink2820(0xff983c20):GREEN')
 change('TextView v=text(t.label(),15,t.active?DARK:GRAY,false);','TextView v=text(t.label(),15,t.active?DARK:GRAY,false);v.setSingleLine(false);v.setMinHeight(dp(48));')

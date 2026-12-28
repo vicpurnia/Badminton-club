@@ -73,6 +73,13 @@ public class RC39Test {
    assertTrue(prefs.edit().putBoolean("dark",true).commit());
    try(ActivityScenario<MainActivity> a=ActivityScenario.launch(new Intent(ctx,MainActivity.class))){
     tap(a,"home:period39");tap(a,"premium39:0");
+    await(a,"premium39:days",v->assertEquals("Days",((EditText)v).getHint().toString()));idle();
+    await(a,"premium39:limit",v->{
+     TextView label=(TextView)v;
+     assertTrue(label.getText().toString().startsWith("Playing days · 1–"+LocalDate.now().getDayOfMonth()+"\n"));
+     assertTrue(label.getLineCount()>=2);
+     for(int line=0;line<label.getLineCount();line++)assertEquals(0,label.getLayout().getEllipsisCount(line));
+    });
     await(a,"premium39:action0",v->{
      assertTrue(v.getResources().getConfiguration().fontScale>=1.99f);
      v.requestRectangleOnScreen(new android.graphics.Rect(0,0,v.getWidth(),v.getHeight()),true);

@@ -55,9 +55,9 @@ final class Period39 {
  String coverage(){
   int months=kind==0?1:kind==1?3:12;
   boolean partial=!start.equals(y.first)||y.lines.size()!=months||today.isBefore(y.last.atEndOfMonth());
-  return y.lines.size()+" of "+months+" months   /   "+(partial?"Partial period":"Full period");
+  return y.lines.size()+" of "+months+(months==1?" month":" months")+"   /   "+(partial?"Partial period":"Full period");
  }
- String usageLine(){return logged==0?"No usage logs":Club28.indian(used)+" shuttles logged · "+logged+"/"+y.lines.size()+" months";}
+ String usageLine(){return logged==0?"No usage logs":Club28.indian(used)+" shuttles logged · "+logged+"/"+y.lines.size()+(y.lines.size()==1?" month":" months");}
  static String verifyTimeline(LedgerDao dao,String end,long expected)throws Exception{
   List<ReportMath.Result> timeline=ReportMath.monthly(dao,end);
   ReportMath.Result prev=null;
