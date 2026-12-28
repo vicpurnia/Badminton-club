@@ -7,6 +7,25 @@ set -euo pipefail
 [[ "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" == 1 || "$(adb shell getprop ro.boot.qemu | tr -d '\r')" == 1 ]]
 rc25=com.vinayak.badminton.nativepreview.RC25Test
 instrument_premium_case "$rc25" summaryBoundaries rc25-summary.txt
+for cycle in 1 2; do
+signal="/sdcard/Android/data/$PKG.pilot/files/synthetic-2820/ready30.signal"
+diagnostic="$RUNNER_TEMP/hold30-$cycle.log"
+if adb shell test -e "$signal"; then echo "Stale signal"; exit 1; fi
+adb shell am instrument -w -r -e class "com.vinayak.badminton.nativepreview.RC30Test#interrupt30" "$TEST_PKG/$RUNNER" > "$diagnostic" 2>&1 &
+hold_pid=$!
+ready=0
+for i in $(seq 1 100); do
+ if adb shell cat "$signal" 2>/dev/null | grep -q 'OPEN'; then ready=1;break;fi
+ kill -0 "$hold_pid" 2>/dev/null || break
+ sleep 0.5
+done
+if [[ "$ready" != 1 ]];then cat "$diagnostic";exit 1;fi
+adb shell pidof "$PKG.pilot" > "$EVIDENCE/pilot-before-stop-$cycle.txt"
+adb shell am force-stop "$PKG.pilot"
+wait "$hold_pid" || true
+if adb shell pidof "$PKG.pilot"; then echo "Pilot still running";exit 1;fi
+instrument_premium_case "com.vinayak.badminton.nativepreview.RC30Test" restart30 "rc30-restart-$cycle.txt"
+done
 signal="/sdcard/Android/data/$PKG.pilot/files/synthetic-2820/ready25.signal"
 diagnostic="$RUNNER_TEMP/hold25.log"
 if adb shell test -e "$signal"; then echo "Stale signal"; exit 1; fi

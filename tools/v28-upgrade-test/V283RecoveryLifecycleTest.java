@@ -114,6 +114,8 @@ public final class V283RecoveryLifecycleTest {
    assertFalse("PDF worker is deterministically blocked",saveRendered.get());
    assertFalse("Preview worker is deterministically blocked",previewRendered.get());
    scenario.recreate();
+   scenario.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED);
+   instrumentation.waitForIdleSync();
    await("New owner renders the member list",a->findText(a.getWindow().getDecorView(),NAME)!=null);
    scenario.onActivity(activity->{
     assertNotSame("Recreation supplies a new screen owner",old,activity);
@@ -202,6 +204,8 @@ public final class V283RecoveryLifecycleTest {
     activity.onActivityResult(PICK_LEDGER,Activity.RESULT_OK,new Intent().setData(sourceUri));
    });
    scenario.recreate();
+   scenario.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED);
+   instrumentation.waitForIdleSync();
    await("Replacement keeps the persisted synthetic roster",a->findText(a.getWindow().getDecorView(),NAME)!=null);
    assertTrue("Import review's original Activity is destroyed",detachedOwner.isDestroyed());
    importHold.releaseAndAwait();
@@ -232,6 +236,12 @@ public final class V283RecoveryLifecycleTest {
    Object liveImportGate=field(reviewOwner,"importGate");
    assertNotNull("Visible review owns a verified preview",field(liveImportGate,"pending"));
    assertEquals("Visible review has one precise token",1L,field(liveImportGate,"activeSequence"));
+   // A visible window can precede Android input focus. Never send Back to the screen underneath.
+   await("Import confirmation acquired input focus",a->{
+    View root=dialog("Verified ledger ready");
+    return root!=null&&root.hasWindowFocus()&&!a.hasWindowFocus()&&!a.isFinishing();
+   });
+   instrumentation.waitForIdleSync();
    instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);
    await("System Back dismisses the import review",a->dialog("Verified ledger ready")==null);
    assertNull("System Back revokes the preview",field(liveImportGate,"pending"));

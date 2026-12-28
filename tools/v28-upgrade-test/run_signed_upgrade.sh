@@ -119,6 +119,7 @@ instrument_premium_case "com.vinayak.badminton.nativepreview.RC28Test" datesAndA
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC28Test" collectionEdges rc28-edges.txt
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC29Test" monthlyReviewAndCapacity rc29-review.txt
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC29Test" indexedLookup rc29-search.txt
+instrument_premium_case "com.vinayak.badminton.nativepreview.RC30Test" continuityAndCorrections rc30-continuity.txt
 copy_pilot_evidence "/sdcard/Android/data/$PKG.pilot/files/synthetic-2820/." "$EVIDENCE/rc22/"
 adb shell am force-stop "$PKG.pilot"
 TEST_PKG="$PKG.test"
@@ -252,6 +253,10 @@ adb shell am force-stop "$PKG"
 echo "10. Verify delayed recovery results, abandoned export cleanup, and import review cancellation"
 instrument_premium_case "com.vinayak.badminton.nativepreview.V283RecoveryLifecycleTest" \
  delayedRecoveryAndExportsRespectActivityOwnership v283-recovery-lifecycle.txt
+for cycle in 2 3; do
+ adb shell am force-stop "$PKG"
+ instrument_premium_case "com.vinayak.badminton.nativepreview.V283RecoveryLifecycleTest" delayedRecoveryAndExportsRespectActivityOwnership "rc30-lifecycle-$cycle.txt"
+done
 adb shell am force-stop "$PKG"
 instrument_premium_case "com.vinayak.badminton.nativepreview.V289Test" \
  reportsHistoryAndPhotoRecovery v289-reports-and-recovery.txt

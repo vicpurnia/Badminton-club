@@ -30,6 +30,7 @@ instrument_premium_case "com.vinayak.badminton.nativepreview.RC26Test" reviewDet
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC27Test" recoveryAndDuplicateReview compat-backup.txt
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC28Test" collectionEdges compat-collection.txt
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC29Test" monthlyReviewAndCapacity compat-reconcile.txt
+instrument_premium_case "com.vinayak.badminton.nativepreview.RC30Test" continuityAndCorrections compat-continuity.txt
 adb shell am force-stop "$PKG.pilot"
 adb shell wm size 720x1520
 adb shell wm density 320
