@@ -43,11 +43,11 @@ public class RC28Test {
     await(a,"home:progress28",v->v.requestRectangleOnScreen(new android.graphics.Rect(0,0,v.getWidth(),v.getHeight()),true));
     idle();screenshot(ctx,"collection28");
     a.onActivity(act->invoke(act,"shareRecordedReceipt",new Class<?>[]{Member.class,Contribution.class},player,row));
-    defaults(a);tap(a,"receipt:history");tap(a,"receipt:today");tap(a,"receipt:details");screenshot(ctx,"history28");
+    defaults(a);tap(a,"receipt:history");await(a,"receipt:today",v->assertTrue(((CheckBox)v).isChecked()));tap(a,"receipt:details");screenshot(ctx,"history28");
     button(a,android.R.id.button1);Preview2815 p=page(a,1,2);
     payloads(ctx,p);inspect(ctx,p.source.file,"receipt-today28",2);a.onActivity(act->p.dialog.dismiss());idle();
     a.onActivity(act->invoke(act,"shareRecordedReceipt",new Class<?>[]{Member.class,Contribution.class},player,row));
-    defaults(a);tap(a,"receipt:history");await(a,"receipt:today",v->assertFalse(((CheckBox)v).isChecked()));button(a,android.R.id.button2);
+    defaults(a);tap(a,"receipt:history");await(a,"receipt:today",v->assertTrue(((CheckBox)v).isChecked()));button(a,android.R.id.button2);
     a.onActivity(act->invoke(act,"memberWallet",new Class<?>[]{Member.class,long.class,long.class,long.class},player,1000L,6000L,0L));
     tap(a,"wallet:dates28");
     await(a,"range:to",v->assertTrue(v.isEnabled()));button(a,android.R.id.button2);

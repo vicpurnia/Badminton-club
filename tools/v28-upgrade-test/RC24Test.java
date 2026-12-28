@@ -29,7 +29,7 @@ public class RC24Test {
    try(ActivityScenario<MainActivity> a=ActivityScenario.launch(new Intent(ctx,MainActivity.class))){
     await(a,"home:summary24",v->assertNotNull(v));
     a.onActivity(act->invoke(act,"shareRecordedReceipt",new Class<?>[]{Member.class,Contribution.class},member,selected));
-    defaults(a);tap(a,"receipt:history");tap(a,"receipt:balance");
+    defaults(a);tap(a,"receipt:history");tap(a,"receipt:today");tap(a,"receipt:balance");
     await(a,"receipt:note",v->((EditText)v).setText("Thank you for supporting the club."));
     await(a,"receipt:whatsapp",v->((EditText)v).setText("  Test   caption  only  "));
     button(a,android.R.id.button1);

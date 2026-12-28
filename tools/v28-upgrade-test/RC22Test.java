@@ -135,7 +135,7 @@ public class RC22Test {
     tap(a,"rc:save");button(a,android.R.id.button1);
     defaults(a);assertEquals(24,dao.contributions().size());
     assertEquals(6000L,ClubPdf289.history(dao,chosen.id,"2026-12").total());
-    tap(a,"receipt:history");screenshot(ctx,"history-choice");button(a,android.R.id.button1);
+    tap(a,"receipt:history");tap(a,"receipt:today");screenshot(ctx,"history-choice");button(a,android.R.id.button1);
     page(a,1,2);tap(a,"preview:next");Preview2815 p=page(a,2,2);screenshot(ctx,"history-preview");
     inspect(ctx,p.source.file,"receipt-payment",2);payloads(ctx,p);
     a.onActivity(activity->p.dialog.dismiss());idle();

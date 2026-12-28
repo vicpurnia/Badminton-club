@@ -64,7 +64,7 @@ public class RC32Test{
    try(ActivityScenario<MainActivity> a=ActivityScenario.launch(new Intent(ctx,MainActivity.class))){
     await(a,"home:progress28",v->assertNotNull(v));
     a.onActivity(act->invoke(act,"shareRecordedReceipt",new Class<?>[]{Member.class,Contribution.class},person,row));
-    defaults(a);tap(a,"receipt:both32");Preview2815 p=page(a,1,3);payloads(ctx,p);inspect(ctx,p.source.file,"receipt-both32",3);
+    defaults(a);tap(a,"receipt:history");tap(a,"receipt:today");tap(a,"receipt:both32");Preview2815 p=page(a,1,3);payloads(ctx,p);inspect(ctx,p.source.file,"receipt-both32",3);
     tap(a,"preview:next");page(a,2,3);tap(a,"preview:next");page(a,3,3);screenshot(ctx,"balance32");a.onActivity(act->p.dialog.dismiss());idle();
     a.onActivity(act->invoke(act,"shareRecordedReceipt",new Class<?>[]{Member.class,Contribution.class},person,row));
     defaults(a);button(a,android.R.id.button2);

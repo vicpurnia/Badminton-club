@@ -62,7 +62,7 @@ public class RC31Test {
     defaults(a);tap(a,"receipt:wa31");Preview2815 normal=page(a,1,1);payloads(ctx,normal);
     assertEquals("",normal.chat);a.onActivity(act->normal.dialog.dismiss());idle();
     a.onActivity(act->invoke(act,"shareRecordedReceipt",new Class<?>[]{Member.class,Contribution.class},p,c));
-    defaults(a);tap(a,"receipt:history");tap(a,"receipt:today");tap(a,"receipt:wa31");
+    defaults(a);tap(a,"receipt:history");await(a,"receipt:today",v->assertTrue(((CheckBox)v).isChecked()));tap(a,"receipt:wa31");
     Preview2815 history=page(a,1,2);payloads(ctx,history);tap(a,"preview:next");page(a,2,2);
     inspect(ctx,history.source.file,"receipt-wa31",2);screenshot(ctx,"wa31");a.onActivity(act->history.dialog.dismiss());idle();
     tap(a,"home:age28");tap(a,"dues:edit:DEMO-03");tap(a,"reminder:short");
