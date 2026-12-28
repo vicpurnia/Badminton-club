@@ -47,23 +47,26 @@ public class RC29Test {
  }
  @Test public void indexedLookup()throws Exception{
   Context ctx=pilot();int n=20000;
-  String[] words={"court","12","28/12/2026"};
+  String[] words={"court-12","28/12/2026"};
   String query=String.join(" ",words);
   Review29.Search[] fields=new Review29.Search[n];
+  String[] names=new String[n],refs=new String[n];
   for(int i=0;i<n;i++){
-   String who="Court "+(i%100);String ref="pay-"+i;
+   String who=names[i]="Court-"+(i%100);String ref=refs[i]="pay-"+i;
    fields[i]=new Review29.Search(who,"2026-11",450,ref,"2026-12-28","Cash",600);
   }
+  // "12" also appears in every December date. Retain that broad-query case separately.
+  for(int i=0;i<n;i++)assertTrue(fields[i].matches("court 12 28/12/2026",new String[]{"court","12","28/12/2026"},false));
   long a=System.nanoTime();int original=0,fast=0;
-  for(int i=0;i<n;i++)if(ReceiptSearch26.match(query,"Court "+(i%100),"2026-11",450,"pay-"+i,"2026-12-28","Cash",600))original++;
+  for(int i=0;i<n;i++)if(ReceiptSearch26.match(query,names[i],"2026-11",450,refs[i],"2026-12-28","Cash",600))original++;
   long b=System.nanoTime();
   for(Review29.Search s:fields)if(s.matches(query,words,false))fast++;
   long c=System.nanoTime();
   assertEquals(200,original);assertEquals(original,fast);
-  for(String q:new String[]{"court 75","2026-11","28/12/2026","2026-12-28","=450","=600","#pay-8575","#","cash","600","missing",""}){
+  for(String q:new String[]{"court-75","2026-11","28/12/2026","2026-12-28","=450","=600","#pay-8575","#","cash","600","missing",""}){
    String[] tokens=q.split("\\s+");
    for(int i=0;i<300;i++){
-    boolean expected=ReceiptSearch26.match(q,"Court "+(i%100),"2026-11",450,"pay-"+i,"2026-12-28","Cash",600);
+    boolean expected=ReceiptSearch26.match(q,names[i],"2026-11",450,refs[i],"2026-12-28","Cash",600);
     assertEquals(expected,fields[i].matches(q,tokens,false));
    }
   }
