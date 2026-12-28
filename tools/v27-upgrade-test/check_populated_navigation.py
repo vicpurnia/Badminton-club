@@ -88,15 +88,21 @@ tap("Members","Actual payments, assessed dues and immutable member histories")
 last_member="CI Synthetic Player 15"
 size_line=adb("shell","wm","size").strip().splitlines()[-1].split(":")[-1].strip()
 screen_width,screen_height=(int(n) for n in size_line.split("x"))
-for attempt in range(12):
-    if last_member in labels(dump()):
+# With the collection action each card can occupy most of the screen.
+# Traverse up to two viewports per player, retaining the actual visibility check.
+seen_members=set()
+for attempt in range(30):
+    visible=labels(dump())
+    seen_members.update(text for text in visible if text.startswith("CI Synthetic Player "))
+    print("Roster scroll",attempt,"distinct players visible so far",len(seen_members))
+    if last_member in visible:
         print("SIGNED-SYNTHETIC ROSTER PASS: all 15 players preserved; last member visible")
         break
     adb("shell","input","swipe",str(screen_width//2),str(int(screen_height*.77)),
         str(screen_width//2),str(int(screen_height*.30)),"340")
     time.sleep(.65)
 else:
-    raise AssertionError("15th synthetic member is not accessible in Members after upgrade")
+    raise AssertionError(f"15th synthetic member is not accessible in Members after upgrade. Saw {sorted(seen_members)}")
 tap("Home","Overview")
 
 # Real Android accessibility-level verification of the v25.9.1 navigation hotfix.

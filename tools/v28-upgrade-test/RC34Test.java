@@ -75,7 +75,9 @@ public class RC34Test {
     cancelDialog(a,"reminder:message");await(a,"split:amount",v->((EditText)v).setText("1250"));
     tap(a,"split:advance");tap(a,"split:next");
     await(a,"split:review",v->{String s=((TextView)v).getText().toString();assertTrue(s,s.contains("2026-12")&&s.contains("2027-01")&&s.contains("₹500"));});
-    screenshot(ctx,"plan34");cancelDialog(a,"split:review");cancelDialog(a,"split:amount");
+    screenshot(ctx,"plan34");cancelDialog(a,"split:review");
+    await(a,"split:amount",v->assertEquals("1250",((EditText)v).getText().toString()));
+    cancelDialog(a,"split:amount");
    }
    assertEquals(before,canonical(db));
   }finally{db.close();}
