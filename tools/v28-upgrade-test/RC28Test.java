@@ -40,7 +40,8 @@ public class RC28Test {
    try{pdf.compose28(ctx,dao,player,"2026-11",row,null,true,6,false,"",true,end);fail("Anchor mismatch");}catch(java.io.IOException correct){}
    try(ActivityScenario<MainActivity> a=ActivityScenario.launch(new Intent(ctx,MainActivity.class))){
     await(a,"home:progress28",v->assertTrue(v.isShown()));
-    screenshot(ctx,"collection28");
+    await(a,"home:progress28",v->v.requestRectangleOnScreen(new android.graphics.Rect(0,0,v.getWidth(),v.getHeight()),true));
+    idle();screenshot(ctx,"collection28");
     a.onActivity(act->invoke(act,"shareRecordedReceipt",new Class<?>[]{Member.class,Contribution.class},player,row));
     defaults(a);tap(a,"receipt:history");tap(a,"receipt:today");tap(a,"receipt:details");screenshot(ctx,"history28");
     button(a,android.R.id.button1);Preview2815 p=page(a,1,2);

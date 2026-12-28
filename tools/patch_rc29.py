@@ -29,6 +29,8 @@ change('  Map<String,CashCorrectionsV256.State> corrected=CashCorrectionsV256.st
 change('    long d=fees.due(player.id,key);','    long d=fees.dueForBillable29(player.id,key);')
 p.write_text(s)
 p=app/'MainActivity.java';s=p.read_text()
+change('Grouped historical statement. History ends at the selected reporting month.', 'Grouped statement. Optional history ends at the reporting month unless you choose actual dates through today.')
+change('Receipt only by default. History adds a private page ending at the receipt’s fee month.', 'Receipt only by default. Optional history can cover fee months or actual payments through today.')
 change('   PeriodSummary24 position24=new PeriodSummary24(meta,members,payments,java.time.YearMonth.parse(meta.openingMonth),java.time.YearMonth.parse(display),java.time.YearMonth.now());\n   Fees2820 index28=new Fees2820(meta,payments);','''   Fees2820 index28=new Fees2820(meta,payments,effective);
    PeriodSummary24 position24=new PeriodSummary24(payments,index28.opening,java.time.YearMonth.parse(display),java.time.YearMonth.now(),index28,members,effective);
    String limit29=Review29.warning(payments.size(),0,0);''')
