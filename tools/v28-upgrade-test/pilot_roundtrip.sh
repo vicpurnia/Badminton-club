@@ -48,7 +48,9 @@ if [[ $1 == source ]];then
  done
  run_case history33 RC32Test historyAndBalance
  exercise spool33 printClassic
- adb pull /sdcard/Download/Badminton_Classic_A4_Landscape_2026-12.pdf "$OUT/printed.pdf"
+ file=$(adb shell 'ls /sdcard/Download/*.pdf'|tr -d '\r')
+ [[ "$file" == /sdcard/Download/Badminton_Classic_A4_Landscape_2026-12*.pdf ]]
+ adb pull "$file" "$OUT/printed.pdf"
 else
  [[ $1 == destination && -s "$OUT/Roundtrip33.json" ]]
  install_pilot 33
@@ -62,8 +64,10 @@ else
  run_case reissue33 RC32Test historyAndBalance
 fi
 adb pull "$PILOT/." "$OUT/"
-for v in rc31 beforeExport afterExport rc32 rc33 beforePrint afterPrint;do cmp "$OUT/rc31.sha256" "$OUT/$v.sha256";done
-if [[ $1 == destination ]];then
+for v in rc31 beforeExport afterExport rc32 rc33;do cmp "$OUT/rc31.sha256" "$OUT/$v.sha256";done
+if [[ $1 == source ]];then
+ for v in beforePrint afterPrint;do cmp "$OUT/rc31.sha256" "$OUT/$v.sha256";done
+else
  for v in restored reopened protected;do cmp "$OUT/rc31.sha256" "$OUT/$v.sha256";done
 fi
 [[ -z "$(adb shell pm path com.vinayak.badminton.premiumv24)" ]]

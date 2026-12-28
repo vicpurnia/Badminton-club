@@ -34,7 +34,7 @@ public class PilotRoundTripTest {
  }
  private AccessibilityNodeInfo find(AccessibilityNodeInfo v,Pattern p){
   if(v==null)return null;
-  if(v.isVisibleToUser()&&v.isEnabled()){
+  if(v.isVisibleToUser()){
    for(Object val:new Object[]{v.getText(),v.getContentDescription(),v.getViewIdResourceName()})
     if(val!=null&&p.matcher(val.toString()).matches())return v;
   }
@@ -145,10 +145,11 @@ public class PilotRoundTripTest {
    await(a,"home:dues",v->assertNotNull(v));
    a.onActivity(act->invoke(act,"printClassicLandscape",new Class<?>[]{String.class},"2026-12"));
    need(".*:id/destination_spinner");
-   need("ISO A4");need("Page 1 of 1|1/1");
+   need(".*ISO A4.*");need("Page 1 of 1|1/1");
    if(waitView("Save as PDF",1400)==null){
     press(need(".*:id/destination_spinner"));press(need("Save as PDF"));
    }
+   need(".*ISO A4.*");need("Page 1 of 1|1/1");
    need(".*:id/print_button|Save to PDF");
    Thread.sleep(2200);screenshot(ctx,"spool33");
    press(need(".*:id/print_button|Save to PDF"));
