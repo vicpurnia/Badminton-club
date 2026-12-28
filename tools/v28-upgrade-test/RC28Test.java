@@ -47,7 +47,8 @@ public class RC28Test {
     payloads(ctx,p);inspect(ctx,p.source.file,"receipt-today28",2);a.onActivity(act->p.dialog.dismiss());idle();
     a.onActivity(act->invoke(act,"shareRecordedReceipt",new Class<?>[]{Member.class,Contribution.class},player,row));
     defaults(a);tap(a,"receipt:history");await(a,"receipt:today",v->assertFalse(((CheckBox)v).isChecked()));button(a,android.R.id.button2);
-    a.onActivity(act->invoke(act,"period28",new Class<?>[]{Member.class,String.class},player,"2026-12"));
+    a.onActivity(act->invoke(act,"memberWallet",new Class<?>[]{Member.class,long.class,long.class,long.class},player,1000L,6000L,0L));
+    tap(a,"wallet:dates28");
     await(a,"range:to",v->assertTrue(v.isEnabled()));button(a,android.R.id.button2);
     tap(a,"home:age28");await(a,"dues:age28",v->assertNotNull(v));screenshot(ctx,"age28");
     tap(a,"dues:edit:DEMO-03");await(a,"reminder:message",v->{
