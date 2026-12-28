@@ -45,8 +45,9 @@ change('   Fees2820.Month dashboardMonth=new Fees2820.Month(new Fees2820(meta,pa
    Fees2820.Month dashboardMonth=new Fees2820.Month(index28,members,display);
    Club28.Progress progress=new Club28.Progress(index28,members,java.time.YearMonth.parse(display));''')
 change('    dues2820(dashboardMonth,display);','    dues2820(dashboardMonth,display);progress28(progress,display);')
-change('      memberPanel.addView(secondaryButton("Payment calendar & statement",','''      memberPanel.addView(secondaryButton("Statement by payment date",()->period28(item.member,viewedMonth)),fill());
-      memberPanel.addView(secondaryButton("Payment calendar & statement",''')
+change('    body.addView(hero);gap(body,17);','''    body.addView(hero);gap(body,17);
+    Button dates28=secondaryButton("Statement by payment date",()->{memberDialog.dismiss();period28(m,reportMonth);});
+    dates28.setTag("wallet:dates28");body.addView(dates28,fill());gap(body,10);''')
 change('    notice("Estimated stock cover",forecast289);','''    String supply28=Club28.forecast(java.time.YearMonth.parse(selected),java.time.YearMonth.now(),
      stockPosition==null?null:Long.valueOf(stockPosition.remainingShuttles),usage289);
     if(!supply28.isEmpty())notice(supply28.startsWith("Low stock")?"Low shuttle stock":"Supply planning",supply28);
