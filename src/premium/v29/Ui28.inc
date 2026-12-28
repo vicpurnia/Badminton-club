@@ -62,7 +62,7 @@
    if(last.isBefore(first)){Toast.makeText(this,"End date must be on or after the start.",Toast.LENGTH_LONG).show();return;}
    dialog.dismiss();
    RunnablePdf make=()->database.runInTransaction((Callable<File>)()->new ClubPdf289().dated28(this,new Club28.Statement(database.dao(),who.id,first,last)));
-   if(w==DialogInterface.BUTTON_POSITIVE)previewPdf(make,who.name+" · received payments");
+   if(w==DialogInterface.BUTTON_POSITIVE)previewPdf(make,who.name+" · received payments","");
    else savePdf("Member_payments_"+first+"_"+last+".pdf",make);
   });
  }
