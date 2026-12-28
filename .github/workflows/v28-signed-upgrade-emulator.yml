@@ -5,7 +5,7 @@ name: Badminton v29.0 pilot and v29.0 RC Signed Upgrade & Premium Workflow Audit
 
 on:
   push:
-    branches: [dev/v29-rc31-pilot-20261228]
+    branches: [dev/v29-rc32-fees-20261228]
     paths:
       - 'src/premium/v29/**'
       - 'tools/patch_rc22.py'
@@ -19,6 +19,7 @@ on:
       - 'tools/patch_rc29.py'
       - 'tools/patch_rc30.py'
       - 'tools/patch_rc31.py'
+      - 'tools/patch_rc32.py'
       - 'src/premium/v28_20/**'
       - 'tools/patch_v2820.py'
       - 'tools/pilot2820.sh'
@@ -528,7 +529,7 @@ jobs:
       - name: Assemble v28.20 and check future months, stock and search rules
         run: |
           python3 tools/patch_v2820.py
-          BADMINTON_TEST_MILESTONE=31 python3 tools/patch_rc22.py
+          BADMINTON_TEST_MILESTONE=32 python3 tools/patch_rc22.py
           python3 tools/patch_rc23.py
           python3 tools/patch_rc24.py
           python3 tools/patch_rc25.py
@@ -539,6 +540,7 @@ jobs:
           python3 tools/patch_rc29.py
           python3 tools/patch_rc30.py
           python3 tools/patch_rc31.py
+          python3 tools/patch_rc32.py
           mkdir -p "$RUNNER_TEMP/period2820"
           javac -encoding UTF-8 -d "$RUNNER_TEMP/period2820" src/premium/v28_15/Period289.java src/premium/v28_20/Rules2820.java src/premium/v28_20/tests/RulesTest.java
           java -ea -cp "$RUNNER_TEMP/period2820" com.vinayak.badminton.nativepreview.RulesTest
@@ -556,7 +558,7 @@ jobs:
           import os
           old='28.20-dev.'+os.environ['GITHUB_RUN_NUMBER']
           assert text.count(old)==1
-          file.write_text(text.replace(old,'29.0-rc-test.31'))
+          file.write_text(text.replace(old,'29.0-rc-test.32'))
           PY
       - name: Require persistent private signing key
         shell: bash
@@ -700,6 +702,7 @@ jobs:
           cp tools/v28-upgrade-test/RC29Test.java app/src/androidTest/java/com/vinayak/badminton/nativepreview/
           cp tools/v28-upgrade-test/RC30Test.java app/src/androidTest/java/com/vinayak/badminton/nativepreview/
           cp tools/v28-upgrade-test/RC31Test.java app/src/androidTest/java/com/vinayak/badminton/nativepreview/
+          cp tools/v28-upgrade-test/RC32Test.java app/src/androidTest/java/com/vinayak/badminton/nativepreview/
           cp tools/v28-upgrade-test/RC22Test.java app/src/androidTest/java/com/vinayak/badminton/nativepreview/
           cp app/build.gradle "$RUNNER_TEMP/test-original.gradle"
           echo 'android { defaultConfig { applicationIdSuffix ".pilot" } }' >> app/build.gradle

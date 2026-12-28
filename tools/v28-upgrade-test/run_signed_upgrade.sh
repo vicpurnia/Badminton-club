@@ -122,6 +122,8 @@ instrument_premium_case "com.vinayak.badminton.nativepreview.RC29Test" indexedLo
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC30Test" continuityAndCorrections rc30-continuity.txt
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC31Test" yearAndShuttles rc31-year.txt
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC31Test" whatsappAndDrafts rc31-wa.txt
+instrument_premium_case "com.vinayak.badminton.nativepreview.RC32Test" suggestionsAndFilters rc32-fees32.txt
+instrument_premium_case "com.vinayak.badminton.nativepreview.RC32Test" historyAndBalance rc32-history32.txt
 copy_pilot_evidence "/sdcard/Android/data/$PKG.pilot/files/synthetic-2820/." "$EVIDENCE/rc22/"
 adb shell am force-stop "$PKG.pilot"
 TEST_PKG="$PKG.test"
