@@ -124,6 +124,8 @@ instrument_premium_case "com.vinayak.badminton.nativepreview.RC31Test" yearAndSh
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC31Test" whatsappAndDrafts rc31-wa.txt
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC32Test" suggestionsAndFilters rc32-fees32.txt
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC32Test" historyAndBalance rc32-history32.txt
+instrument_premium_case "com.vinayak.badminton.nativepreview.RC33Test" overviewAndReport rc33-summary33.txt
+instrument_premium_case "com.vinayak.badminton.nativepreview.RC33Test" backupAndProjection rc33-backup33.txt
 copy_pilot_evidence "/sdcard/Android/data/$PKG.pilot/files/synthetic-2820/." "$EVIDENCE/rc22/"
 adb shell am force-stop "$PKG.pilot"
 TEST_PKG="$PKG.test"
@@ -242,6 +244,7 @@ adb shell am force-stop "$PKG.pilot"
 TEST_PKG="$PKG.pilot.test"
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC23Test" compactNightAndBackupReview rc23-compact.txt
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC27Test" compactQuickPreview rc27-compact.txt
+instrument_premium_case "com.vinayak.badminton.nativepreview.RC33Test" compactDashboard rc33-compact.txt
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC27Test" recoveryAndDuplicateReview rc27-recovery.txt
 source tools/v28-upgrade-test/rc25_interruption.sh
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC27Test" twentyYearReports rc27-twenty.txt
