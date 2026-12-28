@@ -134,6 +134,8 @@ instrument_premium_case "com.vinayak.badminton.nativepreview.RC36Test" compactHi
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC36Test" consentAndReissue rc36-consentAndReissue36.txt
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC37Test" matrixAndYear rc37-matrixAndYear37.txt
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC37Test" dashboardAndRehearsal rc37-dashboardAndRehearsal37.txt
+instrument_premium_case "com.vinayak.badminton.nativepreview.RC38Test" assignedAdvance rc38-assignedAdvance38.txt
+instrument_premium_case "com.vinayak.badminton.nativepreview.RC38Test" directoryAndThanks rc38-directoryAndThanks38.txt
 copy_pilot_evidence "/sdcard/Android/data/$PKG.pilot/files/synthetic-2820/." "$EVIDENCE/rc22/"
 adb shell am force-stop "$PKG.pilot"
 TEST_PKG="$PKG.test"
