@@ -7,15 +7,16 @@ OUT="$RUNNER_TEMP/roundtrip"
 mkdir -p "$OUT"
 [[ -z "$(adb shell pm path "$PKG")" && -z "$(adb shell pm path com.vinayak.badminton.premiumv24)" ]]
 PILOT=/sdcard/Android/data/$PKG/files/synthetic-2820
+phase=$1
 on_exit(){
  local code=$?
  if [[ $code -ne 0 ]];then
-  adb exec-out screencap -p > "$OUT/error-$1.png" || true
+  adb exec-out screencap -p > "$OUT/error-$phase.png" || true
   adb shell ls /sdcard/Download || true
  fi
  adb pull "$PILOT/." "$OUT/" || true
 }
-trap 'on_exit "$1"' EXIT
+trap on_exit EXIT
 run_case(){
  local phase="$1" class="$2" method="$3"
  adb shell am instrument -w -r -e class "com.vinayak.badminton.nativepreview.$class#$method" "$PKG.test/androidx.test.runner.AndroidJUnitRunner" | tee "$OUT/$phase.log"

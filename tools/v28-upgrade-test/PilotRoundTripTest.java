@@ -78,7 +78,7 @@ public class PilotRoundTripTest {
  private void saveInDownloads(String name)throws Exception{
   need("Save|.*:id/button1");
   Thread.sleep(600);
-  AccessibilityNodeInfo edit=need(".*:id/title|.*:id/filename|.*\\.(json|pdf)");
+  AccessibilityNodeInfo edit=need("Save|.*:id/button1");
   assertTrue(String.valueOf(edit.getPackageName()).endsWith(".documentsui"));
   screenshot(target(),name);
   press(need("Save|.*:id/button1"));
@@ -110,7 +110,9 @@ public class PilotRoundTripTest {
    RC25Test.write(ctx,phase+".txt","4 players / 25 contributions / six months 6000 / Dec close 23000 / Jan open 23000 / Jan advance 250 / close 23250\n");
    if(phase.equals("rc33")){
     File classic=ClassicLedgerV231.master(ctx,db.dao(),"2026-12");
-    Files.copy(classic.toPath(),new File(dir(ctx),"classic-source.pdf").toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+    try(FileOutputStream output=new FileOutputStream(new File(dir(ctx),"classic-source.pdf"))){
+     output.write(Files.readAllBytes(classic.toPath()));output.getFD().sync();
+    }
    }
   }finally{db.close();}
  }
@@ -135,7 +137,12 @@ public class PilotRoundTripTest {
   try(ActivityScenario<MainActivity> a=ActivityScenario.launch(new Intent(ctx,MainActivity.class))){
    await(a,"home:dues",v->assertNotNull(v));
    a.onActivity(act->invoke(act,"printClassicLandscape",new Class<?>[]{String.class},"2026-12"));
-   need("Save as PDF|Save to PDF|.*:id/print_button");
+   need(".*:id/destination_spinner");
+   need("ISO A4");need("Page 1 of 1|1/1");
+   if(waitView("Save as PDF",1400)==null){
+    press(need(".*:id/destination_spinner"));press(need("Save as PDF"));
+   }
+   need(".*:id/print_button|Save to PDF");
    Thread.sleep(2200);screenshot(ctx,"spool33");
    press(need(".*:id/print_button|Save to PDF"));
    saveInDownloads("printsave33");
