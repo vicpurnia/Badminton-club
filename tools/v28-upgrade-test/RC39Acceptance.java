@@ -113,7 +113,16 @@ public class RC39Acceptance {
   Context c=device();LedgerDatabase db=RC25Test.open(c);
   try{
    String before=canonical(db);
-   File pdf=ClassicLedgerV231.master(c,db.dao(),"2026-12");inspect(c,pdf,"classic39",1);
+   File pdf=ClassicLedgerV231.master(c,db.dao(),"2026-12");try(android.os.ParcelFileDescriptor fd=android.os.ParcelFileDescriptor.open(pdf,android.os.ParcelFileDescriptor.MODE_READ_ONLY);
+    android.graphics.pdf.PdfRenderer doc=new android.graphics.pdf.PdfRenderer(fd)){
+    assertEquals(1,doc.getPageCount());
+    try(android.graphics.pdf.PdfRenderer.Page page=doc.openPage(0)){
+     assertEquals(842,page.getWidth());assertEquals(595,page.getHeight());
+    }
+   }
+   try(FileOutputStream out=new FileOutputStream(new File(dir(c),"classic39.pdf"))){
+    out.write(java.nio.file.Files.readAllBytes(pdf.toPath()));out.getFD().sync();
+   }
    try(ActivityScenario<MainActivity> a=ActivityScenario.launch(new Intent(c,MainActivity.class))){
     await(a,"home:dues",v->assertNotNull(v));
     UiAutomation ui=InstrumentationRegistry.getInstrumentation().getUiAutomation();

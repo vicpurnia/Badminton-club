@@ -1,7 +1,7 @@
 # Owner-authorized, GitHub Actions-secret-signed test build only.
 # No key bytes or passwords are committed; no production upload, merge or installation.
 # Requires an independently verified external ledger backup and on-device acceptance.
-name: Badminton RC39 Signed Upgrade workflow - fixed pilot Android 13 checks only (SYNTHETIC)
+name: Badminton RC39 Signed Upgrade workflow - fixed pilot Android 13 and 15 checks only (SYNTHETIC)
 
 on:
   push:
@@ -688,6 +688,7 @@ jobs:
           cp tools/v28-upgrade-test/RC38Test.java app/src/androidTest/java/com/vinayak/badminton/nativepreview/
           cp tools/v28-upgrade-test/RC39Test.java app/src/androidTest/java/com/vinayak/badminton/nativepreview/
           cp tools/v28-upgrade-test/RC39Acceptance.java app/src/androidTest/java/com/vinayak/badminton/nativepreview/
+          cp tools/v28-upgrade-test/PilotRoundTripTest.java app/src/androidTest/java/com/vinayak/badminton/nativepreview/
           cp tools/v28-upgrade-test/RC22Test.java app/src/androidTest/java/com/vinayak/badminton/nativepreview/
           cp app/build.gradle "$RUNNER_TEMP/test-original.gradle"
           echo 'android { defaultConfig { applicationIdSuffix ".pilot" } }' >> app/build.gradle
@@ -717,11 +718,39 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           script: bash tools/v28-upgrade-test/rc39_acceptance.sh
+      - name: Verify RC39 export via Documents and Classic A4 Save as PDF on Android 15
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          avd-name: roundtrip_source
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: bash tools/v28-upgrade-test/pilot_roundtrip.sh source
+      - name: Detect completed synthetic export independently of print outcome
+        id: has_export
+        if: ${{ !cancelled() }}
+        run: |
+          if test -s "$RUNNER_TEMP/v28-signed-upgrade-evidence/roundtrip/Roundtrip39.json"; then echo 'ready=yes' >> "$GITHUB_OUTPUT"; fi
+      - name: Restore the RC39 file via Documents on a fresh RC39 pilot and verify reopening
+        if: ${{ !cancelled() && steps.has_export.outputs.ready == 'yes' }}
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          avd-name: roundtrip_destination
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: bash tools/v28-upgrade-test/pilot_roundtrip.sh destination
       - name: Preserve only synthetic upgrade test evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: RC39-Android13-Synthetic-Evidence-attempt-${{ github.run_attempt }}
+          name: RC39-Android13-15-Synthetic-Evidence-attempt-${{ github.run_attempt }}
           path: ${{ runner.temp }}/v28-signed-upgrade-evidence/
           retention-days: 7
           if-no-files-found: warn
