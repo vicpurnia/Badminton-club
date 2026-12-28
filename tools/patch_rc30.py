@@ -37,7 +37,7 @@ change('postRecoveryUi(()->new AlertDialog.Builder(this)\n        .setTitle("Enc
         importToken30=importReview;
         importDialog30=new AlertDialog.Builder(this).setTitle("Encrypted migration verified · empty app")''')
 assert s.count('        .show(),()->importGate.cancel(importReview));')==2
-s=s.replace('        .show(),()->importGate.cancel(importReview));','''    .setOnDismissListener(d->{importGate.cancel(importReview);if(importToken30==importReview)importDialog30=null;})
+s=s.replace('        .show(),()->importGate.cancel(importReview));','''    .setOnDismissListener(dismissed30->{importGate.cancel(importReview);if(importToken30==importReview)importDialog30=null;})
     .show();},()->importGate.cancel(importReview));''')
 change('   Recovery27.Duplicates duplicates=new Recovery27.Duplicates(snapshot29,indexedPayments);','')
 change('     snapshot29.inventoryStockJson,indexedPayments);','''     snapshot29.inventoryStockJson,indexedPayments);
