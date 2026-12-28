@@ -56,6 +56,10 @@ public class RC34Test {
    RC25Test.write(ctx,"payment34.txt","1850 total, 600 due and 1250 advance. 26 shares, 24250 closing. Retry, stale confirmation, rollback, full restore, duplicate warning, correction, 3/6/12 months checked.");
   }finally{db.close();}
  }
+ static void cancelDialog(ActivityScenario<MainActivity> a,String content)throws Exception{
+  await(a,content,v->assertTrue(v.getRootView().findViewById(android.R.id.button2).performClick()));
+  idle();
+ }
  @Test public void reviewWithoutSaving()throws Exception{
   Context ctx=pilot();LedgerDatabase db=RC25Test.open(ctx);
   try{
@@ -68,10 +72,10 @@ public class RC34Test {
     screenshot(ctx,"quick34");tap(a,"split:remind");
     await(a,"reminder:message",v->assertTrue(((EditText)v).getText().toString().contains("Dec 2026")));
     tap(a,"reminder:language");await(a,"reminder:message",v->assertTrue(((EditText)v).getText().toString().contains("Dec 2026")));
-    button(a,android.R.id.button2);await(a,"split:amount",v->((EditText)v).setText("1250"));
+    cancelDialog(a,"reminder:message");await(a,"split:amount",v->((EditText)v).setText("1250"));
     tap(a,"split:advance");tap(a,"split:next");
     await(a,"split:review",v->{String s=((TextView)v).getText().toString();assertTrue(s,s.contains("2026-12")&&s.contains("2027-01")&&s.contains("₹500"));});
-    screenshot(ctx,"plan34");button(a,android.R.id.button2);button(a,android.R.id.button2);
+    screenshot(ctx,"plan34");cancelDialog(a,"split:review");cancelDialog(a,"split:amount");
    }
    assertEquals(before,canonical(db));
   }finally{db.close();}
