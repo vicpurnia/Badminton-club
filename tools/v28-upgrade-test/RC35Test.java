@@ -58,6 +58,9 @@ public class RC35Test {
    Year35 year=new Year35(temp.dao(),YearMonth.of(2026,12),false,LocalDate.of(2026,12,31));
    assertEquals(12,year.lines.size());assertEquals(1200000,year.income);
    inspect(ctx,pdf.performance35(ctx,year,0),"full35",1);
+   Insights37.Grid hundred=new Insights37.Grid(temp.dao(),YearMonth.of(2026,12),false,YearMonth.of(2026,12));
+   assertEquals(1200000,hundred.paid);assertEquals(100,hundred.rows.size());
+   inspect(ctx,pdf.heat37(ctx,hundred),"hundred37",7);
    RC25Test.write(ctx,"finance35.txt","1200 payments, all 100 contributors on one page. Target 24000 / covered 22400. 5250 in purchases, 20 playing days, 262.50 per day. Calendar and financial year verified.");
   }finally{temp.close();}
  }
