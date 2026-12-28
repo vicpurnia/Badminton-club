@@ -47,9 +47,12 @@ instrument_premium_case "com.vinayak.badminton.nativepreview.RC37Test" matrixAnd
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC37Test" dashboardAndRehearsal compat-dashboardAndRehearsal37.txt
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC38Test" assignedAdvance compat-assignedAdvance38.txt
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC38Test" directoryAndThanks compat-directoryAndThanks38.txt
+instrument_premium_case "com.vinayak.badminton.nativepreview.RC39Test" periodArchive compat-periodArchive39.txt
+instrument_premium_case "com.vinayak.badminton.nativepreview.RC39Test" historyAndRecovery compat-historyAndRecovery39.txt
 adb shell am force-stop "$PKG.pilot"
 adb shell wm size 720x1520
 adb shell wm density 320
 adb shell settings put system font_scale 2.0
 adb shell am force-stop "$PKG.pilot"
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC27Test" compactQuickPreview compat-large-text.txt
+instrument_premium_case "com.vinayak.badminton.nativepreview.RC39Test" compactNight compat-night39.txt

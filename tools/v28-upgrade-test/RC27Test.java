@@ -141,6 +141,17 @@ public class RC27Test {
    for(int n:new int[]{1,3,12})inspect(ctx,render.report(ctx,dao,new Period289("2045-12",n)),"twenty-"+n,7);
    inspect(ctx,render.annual(ctx,dao,new Period289("2045-12",12)),"twenty-comparison",8);
    inspect(ctx,render.snapshot26(ctx,dao,"2045-12"),"snapshot-large",1);
+   long started39=android.os.SystemClock.elapsedRealtime();
+   YearMonth last39=YearMonth.of(2045,12);
+   Period39 p39=new Period39(dao,last39,2,last39.atEndOfMonth());
+   assertEquals(1200000,p39.y.income);assertEquals(18800000,p39.y.opening);assertEquals(20000000,p39.y.closing);
+   assertTrue(p39.coverage().contains("Full period"));
+   inspect(ctx,render.premium39(ctx,p39,0),"large39",1);
+   long rendered39=android.os.SystemClock.elapsedRealtime();
+   List<Collections38.Total> roster39=Collections38.totals(dao,last39);
+   assertEquals(100,roster39.size());long cash39=0;for(Collections38.Total t:roster39)cash39+=t.cash;
+   assertEquals(20000000,cash39);
+   RC25Test.write(ctx,"timings39.txt","100 members · 20 years · 20000 payments. Annual model, PDF and inspection "+(rendered39-started39)+" ms. Lifetime totals "+(android.os.SystemClock.elapsedRealtime()-rendered39)+" ms. ₹20000000 reconciled.");
    String export=MigrationCodec.exportVerified(db);
    assertEquals(20000000,MigrationCodec.inspect(export).closingBalance);
    BackupRecoveryV259.dryRun(ctx,export);

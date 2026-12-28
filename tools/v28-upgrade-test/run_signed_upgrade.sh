@@ -136,6 +136,8 @@ instrument_premium_case "com.vinayak.badminton.nativepreview.RC37Test" matrixAnd
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC37Test" dashboardAndRehearsal rc37-dashboardAndRehearsal37.txt
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC38Test" assignedAdvance rc38-assignedAdvance38.txt
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC38Test" directoryAndThanks rc38-directoryAndThanks38.txt
+instrument_premium_case "com.vinayak.badminton.nativepreview.RC39Test" periodArchive rc39-periodArchive39.txt
+instrument_premium_case "com.vinayak.badminton.nativepreview.RC39Test" historyAndRecovery rc39-historyAndRecovery39.txt
 copy_pilot_evidence "/sdcard/Android/data/$PKG.pilot/files/synthetic-2820/." "$EVIDENCE/rc22/"
 adb shell am force-stop "$PKG.pilot"
 TEST_PKG="$PKG.test"
@@ -255,6 +257,7 @@ TEST_PKG="$PKG.pilot.test"
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC23Test" compactNightAndBackupReview rc23-compact.txt
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC27Test" compactQuickPreview rc27-compact.txt
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC33Test" compactDashboard rc33-compact.txt
+instrument_premium_case "com.vinayak.badminton.nativepreview.RC39Test" compactNight rc39-night39.txt
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC27Test" recoveryAndDuplicateReview rc27-recovery.txt
 source tools/v28-upgrade-test/rc25_interruption.sh
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC27Test" twentyYearReports rc27-twenty.txt
