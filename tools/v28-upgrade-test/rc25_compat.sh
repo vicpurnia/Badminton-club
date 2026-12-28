@@ -28,6 +28,7 @@ instrument_premium_case "com.vinayak.badminton.nativepreview.RC25Test" compatibi
 grep -Fq 'pilotCompatibility=7 PDFs verified inside pilot, 11 pages' "$EVIDENCE/compat-readiness.txt"
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC26Test" reviewDetailsAndReports compat-details.txt
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC27Test" recoveryAndDuplicateReview compat-backup.txt
+instrument_premium_case "com.vinayak.badminton.nativepreview.RC28Test" collectionEdges compat-collection.txt
 adb shell am force-stop "$PKG.pilot"
 adb shell wm size 720x1520
 adb shell wm density 320

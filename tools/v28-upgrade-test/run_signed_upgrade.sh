@@ -16,6 +16,15 @@ ORIGINAL_DENSITY_OVERRIDE=""
 ORIGINAL_FONT_SCALE="null"
 ORIGINAL_HARD_KEYBOARD_IME="null"
 mkdir -p "$EVIDENCE"
+copy_pilot_evidence() {
+ local attempt
+ for attempt in 1 2 3; do
+  if adb pull "$1" "$2"; then return 0; fi
+  sleep 2
+  timeout 30s adb wait-for-device || true
+ done
+ return 1
+}
 restore_test_display(){
  if [ "$DISPLAY_OVERRIDDEN" -eq 0 ]; then return; fi
  timeout 10s adb shell wm size "${ORIGINAL_SIZE_OVERRIDE:-reset}" || return
@@ -106,7 +115,9 @@ instrument_premium_case "com.vinayak.badminton.nativepreview.RC22Test" fiveYearR
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC24Test" captionAndPeriodReview rc24-period.txt
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC26Test" reviewDetailsAndReports rc26-quick.txt
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC27Test" monthlyBreakdownAndAppendix rc27-shuttle.txt
-adb pull "/sdcard/Android/data/$PKG.pilot/files/synthetic-2820/." "$EVIDENCE/rc22/"
+instrument_premium_case "com.vinayak.badminton.nativepreview.RC28Test" datesAndAges rc28-dates.txt
+instrument_premium_case "com.vinayak.badminton.nativepreview.RC28Test" collectionEdges rc28-edges.txt
+copy_pilot_evidence "/sdcard/Android/data/$PKG.pilot/files/synthetic-2820/." "$EVIDENCE/rc22/"
 adb shell am force-stop "$PKG.pilot"
 TEST_PKG="$PKG.test"
 adb install "$TEST"
@@ -227,7 +238,7 @@ instrument_premium_case "com.vinayak.badminton.nativepreview.RC27Test" compactQu
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC27Test" recoveryAndDuplicateReview rc27-recovery.txt
 source tools/v28-upgrade-test/rc25_interruption.sh
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC27Test" twentyYearReports rc27-twenty.txt
-adb pull "/sdcard/Android/data/$PKG.pilot/files/synthetic-2820/." "$EVIDENCE/rc22/"
+copy_pilot_evidence "/sdcard/Android/data/$PKG.pilot/files/synthetic-2820/." "$EVIDENCE/rc22/"
 adb shell am force-stop "$PKG.pilot"
 TEST_PKG="$PKG.test"
 restore_test_display
