@@ -37,6 +37,8 @@ instrument_premium_case "com.vinayak.badminton.nativepreview.RC32Test" suggestio
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC32Test" historyAndBalance compat-history32.txt
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC33Test" overviewAndReport compat-summary33.txt
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC33Test" backupAndProjection compat-backup33.txt
+instrument_premium_case "com.vinayak.badminton.nativepreview.RC34Test" allocateAndRecover compat-allocation34.txt
+instrument_premium_case "com.vinayak.badminton.nativepreview.RC34Test" reviewWithoutSaving compat-quick34.txt
 adb shell am force-stop "$PKG.pilot"
 adb shell wm size 720x1520
 adb shell wm density 320

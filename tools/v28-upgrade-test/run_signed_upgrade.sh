@@ -126,6 +126,8 @@ instrument_premium_case "com.vinayak.badminton.nativepreview.RC32Test" suggestio
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC32Test" historyAndBalance rc32-history32.txt
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC33Test" overviewAndReport rc33-summary33.txt
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC33Test" backupAndProjection rc33-backup33.txt
+instrument_premium_case "com.vinayak.badminton.nativepreview.RC34Test" allocateAndRecover rc34-allocation34.txt
+instrument_premium_case "com.vinayak.badminton.nativepreview.RC34Test" reviewWithoutSaving rc34-quick34.txt
 copy_pilot_evidence "/sdcard/Android/data/$PKG.pilot/files/synthetic-2820/." "$EVIDENCE/rc22/"
 adb shell am force-stop "$PKG.pilot"
 TEST_PKG="$PKG.test"
