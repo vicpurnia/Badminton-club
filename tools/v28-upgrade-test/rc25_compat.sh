@@ -48,6 +48,7 @@ instrument_premium_case "com.vinayak.badminton.nativepreview.RC37Test" dashboard
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC38Test" assignedAdvance compat-assignedAdvance38.txt
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC38Test" directoryAndThanks compat-directoryAndThanks38.txt
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC39Test" periodArchive compat-periodArchive39.txt
+instrument_premium_case "com.vinayak.badminton.nativepreview.RC40Test" importedMonths compat-importedMonths40.txt
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC39Test" historyAndRecovery compat-historyAndRecovery39.txt
 adb shell am force-stop "$PKG.pilot"
 adb shell wm size 720x1520
