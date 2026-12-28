@@ -4,7 +4,7 @@ PKG=com.vinayak.badminton.premiumv24
 TEST_PKG="$PKG.pilot.test"
 RUNNER=androidx.test.runner.AndroidJUnitRunner
 api=$(adb shell getprop ro.build.version.sdk | tr -d "\r")
-[[ "$api" == 30 || "$api" == 33 ]]
+[[ "$api" == 30 || "$api" == 33 || "$api" == 34 ]]
 EVIDENCE="$RUNNER_TEMP/v28-signed-upgrade-evidence/api$api"
 mkdir -p "$EVIDENCE"
 adb install "$RUNNER_TEMP/Badminton-Pilot.apk"
@@ -29,6 +29,7 @@ grep -Fq 'pilotCompatibility=7 PDFs verified inside pilot, 11 pages' "$EVIDENCE/
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC26Test" reviewDetailsAndReports compat-details.txt
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC27Test" recoveryAndDuplicateReview compat-backup.txt
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC28Test" collectionEdges compat-collection.txt
+instrument_premium_case "com.vinayak.badminton.nativepreview.RC29Test" monthlyReviewAndCapacity compat-reconcile.txt
 adb shell am force-stop "$PKG.pilot"
 adb shell wm size 720x1520
 adb shell wm density 320
