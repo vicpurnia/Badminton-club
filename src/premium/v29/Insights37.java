@@ -57,7 +57,10 @@ final class Insights37 {
    used=Math.addExact(used,n);days+=m.lengthOfMonth();
   }
   if(used==0)return "No recent consumption to project.";
-  long demand=BigInteger.valueOf(used).multiply(BigInteger.valueOf(30)).add(BigInteger.valueOf(days-1)).divide(BigInteger.valueOf(days)).longValueExact();
+  BigInteger units=BigInteger.valueOf(used).multiply(BigInteger.valueOf(30)).add(BigInteger.valueOf(days-1)).divide(BigInteger.valueOf(days));
+  // Android 11 has no BigInteger.longValueExact(). Check the positive range first.
+  if(units.signum()<0||units.bitLength()>63)throw new ArithmeticException("Demand exceeds the supported range");
+  long demand=units.longValue();
   String line="30-day demand · "+Club28.indian(demand)+" shuttles";
   if(remaining==null||remaining<0)return line+"\nCheck physical stock before buying.";
   long buffer=reserve<0?1+(used-1)/3:reserve;
