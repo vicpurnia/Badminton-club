@@ -157,6 +157,20 @@ change('box(26,207,543,76,r.original==r.net?0xffdff6ed:0xffffecdf,8);',
  '''box(26,207,543,76,r.original==r.net?0xffe0f7ef:0xfffff0e8,10);
     box(26,219,4,52,accent,2);''')
 change('right("₹ "+num(r.net),550,257,266,31,accent);','right("₹ "+num(r.net),550,257,266,33,accent);')
+# Ensure the last allocation clears the total banner for every 1..12 row layout.
+change('int stride=Math.min(31,168/r.parts.size());','int stride=Math.min(31,156/r.parts.size());')
+change('x+5,y+11,w-10,10,INK,true);','x+5,y+9,w-10,9,INK,true);')
+change('x+w-5,y+23,w-10,11,INK);','x+w-5,y+20,w-10,10,INK);')
+change('x+5,y+34,w-10,9,ink,true);','x+5,y+30,w-10,9,ink,true);')
+for count in range(1,13):
+ stride=min(31,156//count)
+ edge=325+stride*count-1
+ top=max(397,min(511,350+stride*count))
+ assert top-21-edge>=5
+ for limit in (654,731):
+  for rows in (1,2,3):
+   cell=min(140,(limit-top-37)/rows)-5
+   assert cell>=32
 change('right("Period total   ₹ "+num(r.total),566,top,318,19,TEAL);',
  '''box(268,top-21,301,29,NAVY,7);
      right("Period total   ₹ "+num(r.total),556,top,276,17,WHITE);''')

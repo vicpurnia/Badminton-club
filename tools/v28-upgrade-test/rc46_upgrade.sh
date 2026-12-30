@@ -23,5 +23,6 @@ adb install "$RUNNER_TEMP/pilot-tests.apk"
 instrument_premium_case com.vinayak.badminton.nativepreview.RC40SeedTest seedPilot45 before.txt
 adb install -r "$RUNNER_TEMP/Badminton-Pilot.apk"
 instrument_premium_case com.vinayak.badminton.nativepreview.RC40Test upgradePilot46 after.txt
+instrument_premium_case com.vinayak.badminton.nativepreview.RC46Test midnightAndEmerald theme46.txt
 adb pull "/sdcard/Android/data/$PKG.pilot/files/synthetic-2820/." "$EVIDENCE/files/"
 cmp "$EVIDENCE/files/rc45.sha" "$EVIDENCE/files/rc46.sha"

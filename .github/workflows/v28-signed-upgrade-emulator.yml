@@ -788,6 +788,15 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           script: bash tools/v28-upgrade-test/rc46_upgrade.sh
+      - name: Review RC46 synthetic layouts before the remaining devices finish
+        uses: actions/upload-artifact@v4
+        with:
+          name: Pilot-RC46-demo-layouts-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/v28-signed-upgrade-evidence/upgrade46/files/court46-*.png
+            ${{ runner.temp }}/v28-signed-upgrade-evidence/upgrade46/files/receipt-ui40-true.pdf
+          retention-days: 1
+          if-no-files-found: error
       - name: Perform owner-signed v25.9 -> v29.0 in-place upgrade with synthetic Room rows
         uses: reactivecircus/android-emulator-runner@v2
         with:
