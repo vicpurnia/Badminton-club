@@ -5,7 +5,7 @@ name: Badminton v29.0 pilot and v29.0 RC Signed Upgrade & Premium Workflow Audit
 
 on:
   push:
-    branches: [dev/v29-rc40-receipts-20261228]
+    branches: [dev/v29-rc45-acceptance-20261230]
     paths:
       - 'src/premium/v29/**'
       - 'tools/patch_rc22.py'
@@ -28,6 +28,11 @@ on:
       - 'tools/patch_rc38.py'
       - 'tools/patch_rc39.py'
       - 'tools/patch_rc40.py'
+      - 'tools/patch_rc41.py'
+      - 'tools/patch_rc42.py'
+      - 'tools/patch_rc43.py'
+      - 'tools/patch_rc44.py'
+      - 'tools/patch_rc45.py'
       - 'src/premium/v28_20/**'
       - 'tools/patch_v2820.py'
       - 'tools/pilot2820.sh'
@@ -61,7 +66,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 75
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -537,7 +542,7 @@ jobs:
       - name: Assemble v28.20 and check future months, stock and search rules
         run: |
           python3 tools/patch_v2820.py
-          BADMINTON_TEST_MILESTONE=40 python3 tools/patch_rc22.py
+          BADMINTON_TEST_MILESTONE=45 python3 tools/patch_rc22.py
           python3 tools/patch_rc23.py
           python3 tools/patch_rc24.py
           python3 tools/patch_rc25.py
@@ -557,6 +562,11 @@ jobs:
           python3 tools/patch_rc38.py
           python3 tools/patch_rc39.py
           python3 tools/patch_rc40.py
+          python3 tools/patch_rc41.py
+          python3 tools/patch_rc42.py
+          python3 tools/patch_rc43.py
+          python3 tools/patch_rc44.py
+          python3 tools/patch_rc45.py
           mkdir -p "$RUNNER_TEMP/period2820"
           javac -encoding UTF-8 -d "$RUNNER_TEMP/period2820" src/premium/v28_15/Period289.java src/premium/v28_20/Rules2820.java src/premium/v28_20/tests/RulesTest.java
           java -ea -cp "$RUNNER_TEMP/period2820" com.vinayak.badminton.nativepreview.RulesTest
@@ -574,7 +584,7 @@ jobs:
           import os
           old='28.20-dev.'+os.environ['GITHUB_RUN_NUMBER']
           assert text.count(old)==1
-          file.write_text(text.replace(old,'29.0-rc-test.40'))
+          file.write_text(text.replace(old,'29.0-rc-test.45'))
           PY
       - name: Require persistent private signing key
         shell: bash
@@ -728,6 +738,7 @@ jobs:
           cp tools/v28-upgrade-test/RC39Test.java app/src/androidTest/java/com/vinayak/badminton/nativepreview/
           cp tools/v28-upgrade-test/RC40SeedTest.java app/src/androidTest/java/com/vinayak/badminton/nativepreview/
           cp tools/v28-upgrade-test/RC40Test.java app/src/androidTest/java/com/vinayak/badminton/nativepreview/
+          cp tools/v28-upgrade-test/RC45Test.java app/src/androidTest/java/com/vinayak/badminton/nativepreview/
           cp tools/v28-upgrade-test/RC22Test.java app/src/androidTest/java/com/vinayak/badminton/nativepreview/
           cp app/build.gradle "$RUNNER_TEMP/test-original.gradle"
           echo 'android { defaultConfig { applicationIdSuffix ".pilot" } }' >> app/build.gradle
@@ -748,32 +759,32 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Fetch exact RC39 pilot from successful signed TEST attempt 2
+      - name: Fetch exact RC40 pilot from successful signed TEST attempt 1
         uses: actions/download-artifact@v4
         with:
-          name: Badminton-Pilot-v29.0-attempt-2
+          name: Badminton-Pilot-v29.0-attempt-1
           repository: vicpurnia/Badminton-club
-          run-id: 52302063374
+          run-id: 52340128790
           github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/rc39-fixed
+          path: ${{ runner.temp }}/rc40-fixed
       - name: Verify exact APK and original certificate before instrumentation
         env:
           EXPECTED_CERT_SHA256: ${{ vars.BADMINTON_EXPECTED_CERT_SHA256 }}
         run: |
           set -euo pipefail
-          echo "6d3adb95f7ac6434432715668a13ff30a3a013fec92fcfd85c92070b8794c20b  $RUNNER_TEMP/rc39-fixed/Badminton-Pilot.apk" | sha256sum -c -
-          bash tools/check-stable-signature.sh "$RUNNER_TEMP/rc39-fixed/Badminton-Pilot.apk" "$EXPECTED_CERT_SHA256"
-      - name: Update the frozen RC39 pilot to RC40 with synthetic historical fees on Android 13
+          echo "3f7ecb80b96352096d32e54f44dfe8cdf47d5fb2bdf7e632cd8711657c9bf2d7  $RUNNER_TEMP/rc40-fixed/Badminton-Pilot.apk" | sha256sum -c -
+          bash tools/check-stable-signature.sh "$RUNNER_TEMP/rc40-fixed/Badminton-Pilot.apk" "$EXPECTED_CERT_SHA256"
+      - name: Update the frozen RC40 pilot to RC45 with synthetic historical fees on Android 13
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 33
-          avd-name: upgrade_rc39_to_rc40
+          avd-name: upgrade_rc40_to_rc45
           target: google_apis
           arch: x86_64
           profile: pixel_5
           disable-animations: true
           emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
-          script: bash tools/v28-upgrade-test/rc40_upgrade.sh
+          script: bash tools/v28-upgrade-test/rc45_upgrade.sh
       - name: Perform owner-signed v25.9 -> v29.0 in-place upgrade with synthetic Room rows
         uses: reactivecircus/android-emulator-runner@v2
         with:

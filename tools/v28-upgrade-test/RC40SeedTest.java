@@ -29,14 +29,14 @@ public class RC40SeedTest {
   envelope.getJSONObject("summary").put("payments",7).put("closingBalance",12750);
   return envelope.toString();
  }
- @Test public void seedPilot39()throws Exception{
+ @Test public void seedPilot40()throws Exception{
   Context ctx=pilot();
-  assertEquals(33060,ctx.getPackageManager().getPackageInfo(ctx.getPackageName(),0).getLongVersionCode());
+  assertEquals(33063,ctx.getPackageManager().getPackageInfo(ctx.getPackageName(),0).getLongVersionCode());
   assertFalse(ctx.getDatabasePath("badminton_room_v18.db").exists());
   LedgerDatabase db=Room.databaseBuilder(ctx,LedgerDatabase.class,"badminton_room_v18.db").build();
   try{
    MigrationCodec.importChecked(db,MigrationCodec.inspect(imported()));
-   RC25Test.write(ctx,"rc39.sha",MigrationCodec.sha256(canonical(db)));
+   RC25Test.write(ctx,"rc40.sha",MigrationCodec.sha256(canonical(db)));
   }finally{db.close();}
  }
 }

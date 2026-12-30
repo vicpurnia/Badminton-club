@@ -138,6 +138,8 @@ instrument_premium_case "com.vinayak.badminton.nativepreview.RC38Test" assignedA
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC38Test" directoryAndThanks rc38-directoryAndThanks38.txt
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC39Test" periodArchive rc39-periodArchive39.txt
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC40Test" importedMonths rc40-importedMonths40.txt
+instrument_premium_case "com.vinayak.badminton.nativepreview.RC45Test" externalAndReports rc45-externalAndReports.txt
+instrument_premium_case "com.vinayak.badminton.nativepreview.RC45Test" screens rc45-screens.txt
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC39Test" historyAndRecovery rc39-historyAndRecovery39.txt
 copy_pilot_evidence "/sdcard/Android/data/$PKG.pilot/files/synthetic-2820/." "$EVIDENCE/rc22/"
 adb shell am force-stop "$PKG.pilot"
