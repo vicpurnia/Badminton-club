@@ -3,7 +3,7 @@
  private android.graphics.drawable.Drawable mark46(int kind,int color,int size){
   Court46 image=new Court46(kind,color);image.setBounds(0,0,dp(size),dp(size));return image;
  }
- private void overview46(){
+ private LinearLayout overview46(){
   content.removeAllViews();if(pageScroll!=null)pageScroll.scrollTo(0,0);
   boolean small=PremiumV283Ui.compact(this);
   LinearLayout bar=row();
@@ -14,14 +14,16 @@
   mode.setCompoundDrawables(mark46(night2820?Court46.SUN:Court46.MOON,GREEN,17),null,null,null);
   mode.setCompoundDrawablePadding(dp(7));mode.setBackground(bg(PALE,24));pad(mode,12,5);
   bar.addView(mode);content.addView(bar,fill());gap(content,10);
- }
-
- private void balance46(ReportMath.Result r,boolean compact){
-  String cash=rupee(r.closing);
-  boolean art=!compact&&cash.length()<=10&&getResources().getConfiguration().fontScale<=1.16f;
+  // Month navigation must exist even while Room is loading or a month has no rows.
   LinearLayout block=col();block.setTag("home:balance46");
   block.setBackground(bg(Court46.NIGHT,22));block.setClipToOutline(true);
   block.addView(picker46(true),fill());
+  content.addView(block,fill());gap(content,10);return block;
+ }
+
+ private void balance46(LinearLayout block,ReportMath.Result r,boolean compact){
+  String cash=rupee(r.closing);
+  boolean art=!compact&&cash.length()<=10&&getResources().getConfiguration().fontScale<=1.16f;
   LinearLayout hero=col();hero.setBackground(new Court46(art?Court46.FLIGHT:Court46.PANEL));
   hero.setPadding(dp(19),dp(14),dp(art?10:19),dp(21));
   hero.addView(text("Closing balance",15,0xffdcebf6,true));gap(hero,3);
@@ -40,7 +42,7 @@
    if(value.getPaint().measureText(cash)>px||change.getPaint().measureText(change.getText().toString())>px)
     hero.setBackground(new Court46(Court46.PANEL));
   }
-  block.addView(hero,fill());content.addView(block,fill());gap(content,10);
+  block.addView(hero,fill());
   boolean stack=compact||rupee(r.collections).length()>10||rupee(r.expenses).length()>10;
   LinearLayout totals=stack?col():row();totals.setBackground(bg(Color.WHITE,20));
   totals.setElevation(dp(2));pad(totals,4,5);

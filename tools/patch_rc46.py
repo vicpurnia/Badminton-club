@@ -82,16 +82,14 @@ change('previous.setBackground(bg(PALE,12))','previous.setBackground(bg(onCourt?
 change('next.setBackground(bg(PALE,12))','next.setBackground(bg(onCourt?0xff1c3552:PALE,14))')
 change('dateLabel(reportMonth)+"  ▾",16,DARK,true','dateLabel(reportMonth)+"  ▾",16,onCourt?0xff9cf9db:DARK,true')
 change(' content.addView(holder,fill());gap(content,16);\n}', ' return holder;\n}')
-region('  title("Overview","Your club at a glance");','  background(()->{','  overview46();\n')
+region('  title("Overview","Your club at a glance");','  background(()->{','  final LinearLayout balanceBlock46=overview46();\n')
 change('    LinearLayout welcome=col();welcome.setBackground(gradient(GREEN,DARK,22));',
-       '    monthPicker();LinearLayout welcome=col();welcome.setBackground(new Court46(Court46.PANEL));')
-change('if(currentScreen(screen,"Home",period))notice("No closing data","This month is before the opening-balance period.");',
-       'if(currentScreen(screen,"Home",period)){monthPicker();notice("No closing data","This month is before the opening-balance period.");}')
+       '    LinearLayout welcome=col();welcome.setBackground(new Court46(Court46.PANEL));')
 change('   final int paymentCount=count;', '''   final int paidThisMonth46=paid46(index28,members,display);
    final int paymentCount=count;''')
 region('    LinearLayout card=col();card.setBackground(gradient(0xFF233C62', '    LinearLayout summary=col();summary.setTag("home:summary24");',
  '''    boolean narrow23=PremiumV283Ui.compact(this);
-    balance46(latest,narrow23);
+    balance46(balanceBlock46,latest,narrow23);
     dues46(dashboardMonth,display,paidThisMonth46);
     links46(payments,members,effective,displayProfiles);
     summary42(summaries,display,position24,progress);
@@ -130,6 +128,9 @@ change('body.addView(text(member.name,17,DARK,true));gap(body,9);',
 change('include.setTextColor(DARK);include.setMinHeight(dp(48));',
  'include.setTextColor(GREEN);include.setTypeface(Typeface.DEFAULT_BOLD);include.setMinHeight(dp(48));')
 add('Ui46.inc')
+home=s[s.index(' private void showHome(){'):s.index('    dues46(')]
+assert home.index('overview46()')<home.index('background(()->')<home.index('balance46(balanceBlock46')
+assert s.count('block.addView(picker46(true),fill());')==1
 p.write_text(s)
 
 p=app/'Preview2815.java';s=p.read_text()
