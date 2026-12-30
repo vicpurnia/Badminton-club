@@ -51,11 +51,11 @@ public class RC40Test {
    assertEquals(before,canonical(db));
   }finally{db.close();}
  }
- @Test public void upgradePilot45()throws Exception{
-  Context ctx=pilot();assertTrue(ctx.getPackageManager().getPackageInfo(ctx.getPackageName(),0).getLongVersionCode()>33063);
+ @Test public void upgradePilot46()throws Exception{
+  Context ctx=pilot();assertTrue(ctx.getPackageManager().getPackageInfo(ctx.getPackageName(),0).getLongVersionCode()>33064);
   LedgerDatabase db=RC25Test.open(ctx);
   try{
-   String before=RC25Test.read(ctx,"rc40.sha");assertEquals(before,MigrationCodec.sha256(canonical(db)));
+   String before=RC25Test.read(ctx,"rc45.sha");assertEquals(before,MigrationCodec.sha256(canonical(db)));
    Member m=player(db.dao());Contribution c=selected(db.dao());
    try(ActivityScenario<MainActivity> a=ActivityScenario.launch(new Intent(ctx,MainActivity.class))){
     await(a,"home:progress28",v->assertNotNull(v));
@@ -71,7 +71,7 @@ public class RC40Test {
      screenshot(ctx,"preview40-"+reissue);a.onActivity(act->p.dialog.dismiss());idle();
     }
    }
-   assertEquals(before,MigrationCodec.sha256(canonical(db)));RC25Test.write(ctx,"rc45.sha",before);
+   assertEquals(before,MigrationCodec.sha256(canonical(db)));RC25Test.write(ctx,"rc46.sha",before);
   }finally{db.close();}
  }
 }

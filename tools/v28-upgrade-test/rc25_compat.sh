@@ -51,6 +51,7 @@ instrument_premium_case "com.vinayak.badminton.nativepreview.RC39Test" periodArc
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC40Test" importedMonths compat-importedMonths40.txt
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC45Test" externalAndReports rc45-externalAndReports.txt
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC45Test" screens rc45-screens.txt
+instrument_premium_case "com.vinayak.badminton.nativepreview.RC46Test" midnightAndEmerald rc46-midnight.txt
 instrument_premium_case "com.vinayak.badminton.nativepreview.RC39Test" historyAndRecovery compat-historyAndRecovery39.txt
 adb shell am force-stop "$PKG.pilot"
 adb shell wm size 720x1520
